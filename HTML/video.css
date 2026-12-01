@@ -1,0 +1,68 @@
+ 
+
+   
+   .thumbnail {
+            width: 100%;
+            height: auto;
+            margin-bottom: 10px;
+        }
+        p{
+    font-family:"roboto";
+    
+}
+.main-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    column-gap: 16px;
+    row-gap: 40px;
+    margin-top:70px;  
+    margin-left:90px;
+
+}
+.template-grid{
+    display:grid;
+    grid-template-columns: 50px 1fr;
+} 
+
+.channel-name{
+    margin-bottom: 0px;
+    color:gray;
+
+
+}
+.views{
+    margin-top: 4px;
+    color:gray;
+}
+
+.video-title{
+    font-size: 18px;
+    width: 100%;
+    margin-top: 0px;
+}
+
+.video-info{
+    display:inline-block;
+    margin:0px;
+    padding: 4px;
+    vertical-align: top;
+    
+
+}
+
+
+.box {
+    display: inline-block;
+    vertical-align: top;
+    width: 300px;
+}
+.channel {
+    display: inline-block;
+    vertical-align: top;
+    width: 50px;
+}
+.sub{
+    border-radius: 50%;
+    width:40px;
+    
+}
