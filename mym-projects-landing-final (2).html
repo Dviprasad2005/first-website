@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MYM Projects – Construction without compromise</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#eae6df;
+  --card:#faf8f5;
+  --ink:#141311;
+  --slate:#59554e;
+  --ash:#cfc9be;
+  --mist:#f2efe9;
+  --mint:#d5dfd9;
+  --volt:#c89d28;
+  --volt-soft:#f5ebd0;
+  --border-hair:rgba(20,19,17,0.14);
+  --border-strong:rgba(20,19,17,0.28);
+  --holo-bg:#0a111a;
+  --holo-cyan:#5ce1e6;
+  --band-slate:#24211d;
+  --band-dark:#12100e;
+  --ease-expo:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+}
+html{
+  scroll-padding-top:env(safe-area-inset-top,0px);
+  scroll-behavior:smooth;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;
+  background-color:var(--canvas);
+  background-image:
+    radial-gradient(ellipse 95% 75% at 72% 45%, rgba(255,252,245,.88) 0%, rgba(234,230,223,.42) 55%, rgba(214,208,198,.65) 100%),
+    radial-gradient(rgba(20,19,17,.075) 1px, transparent 1px),
+    linear-gradient(to right, rgba(20,19,17,.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20,19,17,.024) 1px, transparent 1px);
+  background-size:100% 100vh, 28px 28px, 140px 140px, 140px 140px;
+  color:var(--ink);
+  font:500 16px/1.45 Inter,system-ui,-apple-system,sans-serif;
+  letter-spacing:-.011em;
+  overflow-x:hidden;
+}
+:focus-visible{outline:2px solid var(--volt);outline-offset:3px}
+
+/* Top Scroll Progress Hairline */
+.scroll-progress{
+  position:fixed;
+  top:0;left:0;right:0;
+  height:2.5px;
+  background:linear-gradient(90deg, var(--volt), #e5be53);
+  transform-origin:left center;
+  transform:scaleX(0);
+  z-index:40;
+  pointer-events:none;
+}
+
+/* Floating Notch Navigation */
+.nav{
+  position:fixed;
+  top:calc(18px + env(safe-area-inset-top,0px));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:30;
+  display:flex;
+  align-items:center;
+  gap:22px;
+  background:rgba(250,248,245,.88);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--border-strong);
+  box-shadow:0 12px 32px rgba(20,19,17,.07), inset 0 1px 0 rgba(255,255,255,.85);
+  border-radius:48px;
+  padding:7px 7px 7px 20px;
+  max-width:calc(100vw - 24px);
+  transition:background .35s var(--ease-expo), border-color .35s var(--ease-expo), color .35s var(--ease-expo), box-shadow .35s var(--ease-expo);
+}
+.nav.dark{
+  background:rgba(18,17,15,.88);
+  border-color:rgba(255,255,255,.15);
+  color:#faf8f5;
+  box-shadow:0 16px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.brand-lockup{display:inline-flex;align-items:center;gap:9px;margin-right:4px;cursor:pointer}
+.brand-mark{width:23px;height:23px;flex-shrink:0;color:var(--volt)}
+.logo{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.01em;line-height:1}
+.nav button.l{
+  font:inherit;
+  font-size:13.5px;
+  color:var(--slate);
+  background:none;
+  border:0;
+  cursor:pointer;
+  padding:6px 4px;
+  position:relative;
+  transition:color .2s ease;
+}
+.nav.dark button.l{color:#a8a299}
+.nav button.l:hover, .nav button.l.on{color:var(--ink)}
+.nav.dark button.l:hover, .nav.dark button.l.on{color:#faf8f5}
+.nav button.l.on::after{
+  content:"";
+  position:absolute;
+  left:4px;right:4px;bottom:0;
+  height:1.5px;
+  background:var(--volt);
+  border-radius:2px;
+}
+.btn{
+  font:inherit;
+  font-weight:500;
+  font-size:13.5px;
+  background:var(--ink);
+  color:#faf8f5;
+  border:1px solid var(--ink);
+  border-radius:40px;
+  padding:10px 20px;
+  cursor:pointer;
+  transition:transform .24s var(--ease-expo), background .24s var(--ease-expo), color .24s var(--ease-expo), border-color .24s var(--ease-expo), box-shadow .24s var(--ease-expo);
+}
+.nav.dark .btn{background:var(--volt);color:#141311;border-color:var(--volt);font-weight:600}
+.btn:hover{background:var(--volt);color:#141311;border-color:var(--volt);transform:translateY(-1.5px);box-shadow:0 8px 20px rgba(200,157,40,.24)}
+.btn:active{transform:translateY(0)}
+.btn.sq-btn{border-radius:10px;padding:14px 24px;font-size:14.5px}
+
+/* =========================================================
+   STAGE 01: STICKY 3D ARCHITECTURAL STAGE
+   ========================================================= */
+.wrap{height:620vh;position:relative}
+.stage{
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow:hidden;
+  isolation:isolate;
+  --s:clamp(200px,24.5vw,345px);
+}
+
+/* Unified Left Editorial Column */
+.left-panel{
+  position:absolute;
+  left:6vw;
+  top:51%;
+  transform:translateY(-50%);
+  width:min(500px, 45vw);
+  z-index:5;
+  pointer-events:none;
+}
+.left-panel.interactive{pointer-events:auto}
+
+.kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  font:500 11.5px/1 "JetBrains Mono",monospace;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  background:rgba(250,248,245,.92);
+  border:1px solid var(--border-strong);
+  box-shadow:0 4px 12px rgba(20,19,17,.04);
+  border-radius:99px;
+  padding:7px 14px;
+  margin-bottom:20px;
+  opacity:0;
+  animation:fadeUp .65s var(--ease-expo) .05s forwards;
+}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--volt);box-shadow:0 0 0 2px rgba(200,157,40,.25)}
+h1{
+  font-family:Anton,Impact,sans-serif;
+  font-weight:400;
+  text-transform:uppercase;
+  font-size:clamp(52px,7.8vw,110px);
+  line-height:.92;
+  letter-spacing:-.025em;
+  margin:0 0 20px;
+  color:var(--ink);
+}
+.line-mask{display:block;overflow:hidden;padding-bottom:4px}
+.line-mask span{
+  display:block;
+  transform:translateY(105%);
+  animation:revealLine .8s var(--ease-expo) forwards;
+}
+.line-mask:nth-child(2) span{animation-delay:.1s}
+.line-mask:nth-child(3) span{animation-delay:.18s}
+
+.hero p{
+  font-size:17.5px;
+  line-height:1.5;
+  color:var(--slate);
+  margin:0 0 26px;
+  max-width:38ch;
+  opacity:0;
+  animation:fadeUp .7s var(--ease-expo) .28s forwards;
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
+  opacity:0;
+  animation:fadeUp .7s var(--ease-expo) .36s forwards;
+}
+.spec-strip{
+  margin-top:28px;
+  padding-top:16px;
+  border-top:1px solid var(--border-hair);
+  display:flex;
+  flex-wrap:wrap;
+  gap:18px;
+  font:400 11px/1.2 "JetBrains Mono",monospace;
+  letter-spacing:.03em;
+  color:var(--slate);
+  opacity:0;
+  animation:fadeUp .7s var(--ease-expo) .44s forwards;
+}
+.spec-strip span b{color:var(--ink);font-weight:600}
+
+@keyframes revealLine{to{transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* Editorial Narrative Panels (Arbiter Ring + Book Chapters + Live 19-Page Spec) */
+.ed-pills{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-bottom:14px;
+  background:rgba(250,248,245,.86);
+  border:1px solid var(--border-strong);
+  padding:4px;
+  border-radius:99px;
+}
+.ed-pill{
+  font:600 10.5px/1 "JetBrains Mono",monospace;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  padding:6px 12px;
+  border-radius:99px;
+  border:0;
+  background:transparent;
+  color:var(--slate);
+  cursor:pointer;
+  transition:background .22s ease, color .22s ease;
+}
+.ed-pill.on{
+  background:var(--ink);
+  color:var(--volt);
+}
+.ed-status{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font:600 10.5px/1 "JetBrains Mono",monospace;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--ink);
+  background:rgba(250,248,245,.86);
+  border:1px solid var(--border-strong);
+  padding:6px 12px;
+  border-radius:99px;
+  margin-bottom:14px;
+}
+.ed-status i{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--volt);
+  box-shadow:0 0 0 3px rgba(200,157,40,.25);
+  animation:pulseDot 1.8s ease-in-out infinite;
+}
+@keyframes pulseDot{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.45;transform:scale(.82)}
+}
+.ed-eyebrow{
+  display:block;
+  font:600 11.5px/1 "JetBrains Mono",monospace;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--ink);
+  padding-bottom:6px;
+  border-bottom:2px solid var(--volt);
+  margin-bottom:14px;
+  width:fit-content;
+}
+.ed-title{
+  font-family:Anton,Impact,sans-serif;
+  font-weight:400;
+  font-size:clamp(36px, 4.2vw, 60px);
+  line-height:.94;
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+  color:var(--ink);
+  margin:0 0 14px;
+}
+.ed-title.holo-tone{color:#0a1622}
+.ed-lead{
+  font:400 15.5px/1.55 Inter,system-ui,sans-serif;
+  color:var(--slate);
+  margin:0 0 16px;
+  max-width:44ch;
+}
+.ed-points{
+  list-style:none;
+  padding:14px 0 0;
+  margin:0 0 20px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  border-top:1px solid var(--border-hair);
+}
+.ed-points li{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  font:500 13.5px/1.4 Inter,system-ui,sans-serif;
+  color:var(--ink);
+}
+.ed-points li b{
+  font:600 10.5px/1 "JetBrains Mono",monospace;
+  color:#141311;
+  background:var(--volt-soft);
+  border:1px solid var(--volt);
+  padding:3px 7px;
+  border-radius:5px;
+  flex-shrink:0;
+}
+.ed-meta-bar{
+  font:500 12.5px/1.4 "JetBrains Mono",monospace;
+  color:var(--slate);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-top:12px;
+  border-top:1.5px solid var(--border-strong);
+}
+.ed-meta-bar b{
+  color:var(--ink);
+  background:var(--volt-soft);
+  border:1px solid var(--volt);
+  padding:3px 9px;
+  border-radius:6px;
+  font-size:11.5px;
+  font-weight:600;
+}
+.ed-meta-bar.holo-tone b{
+  background:rgba(10,17,26,.92);
+  color:var(--holo-cyan);
+  border-color:var(--holo-cyan);
+}
+.ed-cta-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
+}
+.ed-note{
+  font:500 11.5px/1.3 "JetBrains Mono",monospace;
+  color:var(--slate);
+}
+
+/* 3D Architectural Scene */
+.sw{
+  position:absolute;
+  right:calc(var(--s)*.72 + 24px);
+  top:56%;
+  width:0;
+  height:0;
+  perspective:2200px;
+  transform-style:preserve-3d;
+  z-index:2;
+}
+.scene{
+  position:absolute;
+  left:0;
+  top:0;
+  transform-style:preserve-3d;
+  will-change:transform;
+  --scene-scale:1;
+  --move-x:0px;
+  --move-y:0px;
+  --cam-x:64deg;
+  --cam-z:-45deg;
+  --tilt-x:0deg;
+  --tilt-z:0deg;
+  transform:
+    translate3d(var(--move-x),var(--move-y),0)
+    rotateX(calc(var(--cam-x) + var(--tilt-x)))
+    rotateZ(calc(var(--cam-z) + var(--tilt-z)))
+    scale(var(--scene-scale));
+}
+
+/* Architectural Plaza Base */
+.site-plinth{
+  position:absolute;
+  width:calc(var(--s)*1.52);
+  height:calc(var(--s)*1.52);
+  left:calc(var(--s)*-0.76);
+  top:calc(var(--s)*-0.76);
+  background:#1c1a17;
+  border:2px solid #0f0e0c;
+  border-radius:14px;
+  transform-style:preserve-3d;
+  pointer-events:none;
+  box-shadow:0 36px 72px rgba(20,18,14,.32);
+}
+.site-plinth::before{
+  content:"";
+  position:absolute;
+  inset:4%;
+  border:1px solid rgba(200,157,40,.24);
+  border-radius:9px;
+  background:
+    repeating-linear-gradient(90deg, rgba(214,205,190,.04) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(0deg, rgba(214,205,190,.04) 0 1px, transparent 1px 22px),
+    linear-gradient(135deg, #2d2924 0%, #171512 100%);
+}
+.reflect-pool{
+  position:absolute;
+  right:7%;bottom:8%;width:15%;height:56%;
+  background:linear-gradient(180deg, #526e75 0%, #223438 100%);
+  border:1px solid #0f0e0c;border-radius:3px;
+  box-shadow:inset 0 0 10px rgba(0,0,0,.55);
+}
+.plaza-walk{
+  position:absolute;
+  left:8%;bottom:0;width:28%;height:24%;
+  background:repeating-linear-gradient(0deg, #544e46 0 8px, #2b2723 8px 10px);
+  border-top:1.5px solid #0f0e0c;
+  border-left:1px solid #0f0e0c;
+  border-right:1px solid #0f0e0c;
+}
+.planter-strip{
+  position:absolute;
+  left:7%;top:7%;width:46%;height:9%;
+  background:linear-gradient(90deg, #4b5e54, #2d3b34);
+  border:1px solid #0f0e0c;border-radius:4px;
+}
+.ground-shadow{
+  position:absolute;
+  width:calc(var(--s)*1.55);
+  height:calc(var(--s)*1.55);
+  left:calc(var(--s)*-0.775);
+  top:calc(var(--s)*-0.775);
+  background:radial-gradient(circle, rgba(20,18,14,.28) 0%, rgba(20,18,14,0) 72%);
+  pointer-events:none;
+}
+
+/* Floor Slabs & 19-Page Sheets (no CSS opacity transition so 60fps RAF never lags) */
+.lay{
+  position:absolute;
+  width:var(--s);
+  height:var(--s);
+  left:calc(var(--s)/-2);
+  top:calc(var(--s)/-2);
+  background:var(--card);
+  border:1.5px solid rgba(20,19,17,.75);
+  border-radius:10px;
+  padding:7%;
+  backface-visibility:visible;
+  transform-style:preserve-3d;
+  transform-origin:left center;
+  font-size:calc(var(--s)*.05);
+  box-shadow:0 5px 0 #c5bfb4, 0 12px 24px rgba(20,19,17,.12);
+  transition:box-shadow .22s ease, border-color .22s ease;
+  cursor:pointer;
+  overflow:visible;
+}
+.lay.dimmed{opacity:.20 !important}
+.lay.active{box-shadow:0 22px 46px rgba(20,19,17,.26);border-color:var(--volt)}
+.lay.inspected{border-color:var(--volt);box-shadow:0 28px 60px rgba(20,19,17,.34)}
+.lay.center-focus{
+  border-color:var(--volt);
+  box-shadow:0 24px 52px rgba(20,19,17,.28), 0 0 0 2px rgba(200,157,40,.45);
+}
+.lay.holo.center-focus{
+  border-color:var(--holo-cyan);
+  box-shadow:0 24px 52px rgba(92,225,230,.45), 0 0 0 2px rgba(92,225,230,.5);
+}
+
+/* 3D Projecting Warm Bronze-Espresso Metallic Bands */
+.corten-band{
+  position:absolute;
+  inset:calc(var(--s)*-0.028);
+  pointer-events:none;
+  opacity:var(--band-o, 1);
+  visibility:var(--band-vis, visible);
+  transform-style:preserve-3d;
+}
+.corten-band .cb-f{
+  position:absolute;left:0;bottom:0;width:100%;height:calc(var(--s)*.074);
+  transform-origin:bottom center;transform:rotateX(-90deg);
+  background:
+    linear-gradient(90deg, transparent 24%, rgba(12,10,8,.75) 24% 24.8%, transparent 24.8% 52%, rgba(12,10,8,.75) 52% 52.8%, transparent 52.8% 78%, rgba(12,10,8,.75) 78% 78.8%, transparent 78.8%),
+    linear-gradient(118deg, var(--band-slate) 0% 54%, var(--band-dark) 54.5% 100%);
+  border:1px solid #0e0c0a;
+}
+.corten-band .cb-r{
+  position:absolute;right:0;top:0;width:calc(var(--s)*.074);height:100%;
+  transform-origin:right center;transform:rotateY(90deg);
+  background:
+    linear-gradient(0deg, transparent 26%, rgba(12,10,8,.8) 26% 26.8%, transparent 26.8% 64%, rgba(12,10,8,.8) 64% 64.8%, transparent 64.8%),
+    linear-gradient(180deg, #191613 0%, #090807 100%);
+  border:1px solid #0e0c0a;
+}
+.corten-band .cb-l{
+  position:absolute;left:0;top:0;width:calc(var(--s)*.074);height:100%;
+  transform-origin:left center;transform:rotateY(-90deg);
+  background:
+    linear-gradient(0deg, transparent 26%, rgba(14,12,10,.65) 26% 26.8%, transparent 26.8% 64%, rgba(14,12,10,.65) 64% 64.8%, transparent 64.8%),
+    linear-gradient(180deg, #332e28 0%, var(--band-slate) 100%);
+  border:1px solid #0e0c0a;
+}
+.corten-band .cb-top{
+  position:absolute;inset:0;
+  border:calc(var(--s)*.028) solid #524b42;
+  outline:1px solid #0e0c0a;
+  transform:translateZ(calc(var(--s)*.074));
+}
+.roof .corten-band .cb-top{border-color:#ede7dc;outline:1.5px solid #12100e;box-shadow:inset 0 0 0 1px rgba(20,18,16,.45)}
+.roof .corten-band .cb-f{
+  background:
+    linear-gradient(90deg, transparent 24%, rgba(14,12,10,.6) 24% 24.8%, transparent 24.8% 52%, rgba(14,12,10,.6) 52% 52.8%, transparent 52.8% 78%, rgba(14,12,10,.6) 78% 78.8%, transparent 78.8%),
+    linear-gradient(180deg, #6e665b 0%, #332e28 58%, #141210 100%);
+}
+
+/* Sheet Content Styling */
+.sheet-body{
+  opacity:var(--sheet-prog, 0);
+  transform:translateY(calc((1 - var(--sheet-prog, 0)) * 5px));
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transform-style:preserve-3d;
+}
+.lay.holo{
+  background-color:color-mix(in srgb, var(--holo-bg) calc(var(--sheet-prog, 0) * 100%), #faf8f5);
+  background-image:
+    linear-gradient(rgba(92,225,230,calc(.14 * var(--sheet-prog, 0))) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(92,225,230,calc(.14 * var(--sheet-prog, 0))) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(22,98,148,calc(.45 * var(--sheet-prog, 0))), transparent 76%);
+  background-size:calc(var(--s)/9) calc(var(--s)/9), calc(var(--s)/9) calc(var(--s)/9), 100% 100%;
+  border-color:color-mix(in srgb, var(--holo-cyan) calc(var(--sheet-prog, 0) * 100%), #141311);
+  box-shadow:0 8px 28px rgba(92,225,230,calc(.24 * var(--sheet-prog, 0))), inset 0 0 22px rgba(92,225,230,calc(.22 * var(--sheet-prog, 0)));
+}
+.lay.holo .tg{color:var(--holo-cyan);border-bottom-color:rgba(92,225,230,.28)}
+.lay.holo .tg em{background:rgba(92,225,230,.14);color:var(--holo-cyan);border:1px solid var(--holo-cyan)}
+.holo-scan{position:absolute;inset:0;border-radius:8px;overflow:hidden;pointer-events:none}
+.holo-scan::after{
+  content:"";position:absolute;left:0;right:0;height:22%;
+  background:linear-gradient(to bottom, transparent, rgba(92,225,230,.24), transparent);
+  opacity:var(--sheet-prog, 0);animation:holoScan 2.8s linear infinite;
+}
+@keyframes holoScan{0%{top:-22%}100%{top:110%}}
+.holo-wrap{position:relative;flex:1;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d}
+.bp-svg{width:92%;height:auto;filter:drop-shadow(0 0 6px rgba(92,225,230,.75))}
+.bp-svg path,.bp-svg rect,.bp-svg line,.bp-svg circle{
+  stroke-dasharray:460;stroke-dashoffset:calc(460 * (1 - var(--sheet-prog, 0)));
+}
+.holo-elev{
+  position:absolute;inset:14%;border:1px solid var(--holo-cyan);
+  background:rgba(92,225,230,.06);
+  box-shadow:0 0 16px rgba(92,225,230,.3), inset 0 0 12px rgba(92,225,230,.2);
+  transform:translateZ(calc(var(--holo-rise, 0) * var(--s) * 0.22));
+  opacity:var(--holo-rise, 0);pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  animation:holoFloat 3.6s ease-in-out infinite;
+}
+@keyframes holoFloat{0%,100%{margin-top:0}50%{margin-top:-4px}}
+.holo-elev::before{
+  content:"";position:absolute;inset:18%;border:1px dashed rgba(92,225,230,.7);
+  transform:translateZ(calc(var(--holo-rise, 0) * var(--s) * 0.14));
+}
+.holo-elev span{
+  font:600 calc(var(--s)*.032)/1 "JetBrains Mono",monospace;color:#fff;
+  background:rgba(10,17,26,.88);border:1px solid var(--holo-cyan);
+  padding:3px 6px;border-radius:4px;text-shadow:0 0 6px var(--holo-cyan);
+}
+.holo-meta{
+  display:flex;justify-content:space-between;
+  font:500 calc(var(--s)*.029)/1 "JetBrains Mono",monospace;
+  color:rgba(92,225,230,.92);margin-top:3%;
+}
+
+.lay.boq-card{background:linear-gradient(180deg, #faf8f5 0%, #f3efe8 100%)}
+.boq-sheet{display:flex;flex-direction:column;gap:4%;flex:1;justify-content:center}
+.boq-line{
+  display:flex;align-items:center;justify-content:space-between;gap:5%;
+  font:500 calc(var(--s)*.031)/1.1 "JetBrains Mono",monospace;
+  padding:3.2% 4.5%;background:#fff;border:1px solid var(--border-strong);border-radius:6px;
+}
+.boq-line span{color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boq-line b{color:var(--ink);font-weight:600}
+.boq-line.tot{background:var(--volt-soft);border-color:var(--volt);font-weight:600}
+.boq-line.tot span{color:var(--ink)}
+
+.lay.sched-card{background:#f7f4ee}
+.gantt-sheet{display:flex;flex-direction:column;gap:5%;flex:1;justify-content:center}
+.g-row{display:flex;flex-direction:column;gap:2.5%}
+.g-meta{display:flex;justify-content:space-between;font:600 calc(var(--s)*.029)/1 "JetBrains Mono",monospace;color:var(--ink)}
+.g-track{width:100%;height:calc(var(--s)*.035);background:#e6e1d8;border:1px solid var(--border-strong);border-radius:99px;overflow:hidden;padding:1.5px}
+.g-bar{height:100%;background:var(--ink);border-radius:99px}
+.g-bar.mint{background:var(--mint);border:1px solid rgba(20,19,17,.35)}
+.g-bar.volt{background:var(--volt);border:1px solid rgba(20,19,17,.35)}
+
+.lay.sup-card{background:#f2efe8}
+.sup-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5.5%;flex:1}
+.sup-item{
+  border:1px solid var(--border-strong);border-radius:7px;padding:5.5% 6.5%;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:#faf8f5;
+}
+.sup-item.hi{background:var(--mint)}
+.sup-item.v{background:var(--volt-soft);border-color:var(--volt)}
+.sup-item small{font:500 calc(var(--s)*.026)/1 "JetBrains Mono",monospace;color:var(--slate)}
+.sup-item strong{font:600 calc(var(--s)*.034)/1.12 Inter,sans-serif;color:var(--ink);margin-top:3%}
+.sup-item em{font:normal 500 calc(var(--s)*.024)/1 "JetBrains Mono",monospace;color:var(--ink);opacity:.75}
+
+.lay.crew-card-sheet{background:#faf8f5}
+.crew-sheet{display:flex;flex-direction:column;gap:4.5%;flex:1;justify-content:center}
+.crew-card{
+  display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--border-strong);border-radius:7px;padding:4% 5.5%;background:var(--mist);
+}
+.crew-left{display:flex;align-items:center;gap:6%}
+.av{
+  width:calc(var(--s)*.072);height:calc(var(--s)*.072);border-radius:50%;
+  border:1px solid var(--ink);background:var(--volt);color:#141311;display:flex;align-items:center;justify-content:center;
+  font:600 calc(var(--s)*.028)/1 "JetBrains Mono",monospace;flex-shrink:0;
+}
+.av.m{background:var(--mint)}
+.crew-info strong{display:block;font:600 calc(var(--s)*.033)/1.1 Inter,sans-serif}
+.crew-info small{display:block;font:400 calc(var(--s)*.026)/1.1 "JetBrains Mono",monospace;color:var(--slate)}
+.crew-badge{font:600 calc(var(--s)*.026)/1 "JetBrains Mono",monospace;background:var(--ink);color:#faf8f5;padding:3px 6px;border-radius:4px}
+
+/* Roof Crown & Book Cover */
+.roof{background:#141311;color:#faf8f5;overflow:visible;cursor:default}
+.roof::before{
+  content:"";position:absolute;inset:3.5%;
+  background:linear-gradient(145deg, #2e2a24 0%, #1c1916 100%);
+  border:1.5px solid #0e0c0a;border-radius:6px;
+  opacity:var(--roof-o,1);
+}
+.cover-badge{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;
+  padding:11%;opacity:calc(1 - var(--roof-o,1));pointer-events:none;
+}
+.cover-badge strong{font-family:Anton,sans-serif;font-size:calc(var(--s)*.15);letter-spacing:.01em;line-height:.95;color:var(--volt)}
+.cover-badge span{font:400 calc(var(--s)*.04)/1.3 "JetBrains Mono",monospace;color:#d6d0c4}
+.rf{position:absolute;inset:0;transform-style:preserve-3d;opacity:var(--roof-o,1);pointer-events:none}
+.roof-mark{
+  position:absolute;inset:12%;border:1px solid rgba(200,157,40,.28);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+}
+.roof-mark::before,.roof-mark::after{content:"";position:absolute;background:rgba(200,157,40,.35)}
+.roof-mark::before{width:14%;height:1.5px}
+.roof-mark::after{width:1.5px;height:14%}
+.roof-mark span{position:absolute;right:6%;bottom:5%;font:500 calc(var(--s)*.032)/1 "JetBrains Mono",monospace;letter-spacing:.06em;color:rgba(214,208,196,.55)}
+
+/* Matte Smoked-Espresso Architectural Curtain Glass (Exact Match to Reference Screenshot) */
+.gw{
+  position:absolute;width:var(--s);height:var(--column-height,130px);
+  transform-origin:0 0;opacity:calc(var(--column-opacity,1) * 0.98);pointer-events:none;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.42);
+}
+.gw.f{
+  background:
+    /* Crisp dark vertical window mullions (5 bays) */
+    linear-gradient(90deg, rgba(10,9,8,.92) 2px, rgba(255,248,236,.05) 2px 3px, transparent 3px) 0 0/calc(var(--s)/5) 100%,
+    /* Deep shadow directly under each overhanging slab band + subtle warm bronze bounce */
+    linear-gradient(180deg, rgba(8,7,6,.84) 0%, rgba(16,14,12,.38) 22%, rgba(58,50,42,.10) 58%, rgba(10,9,8,.48) 100%) 0 0/100% var(--G,70px),
+    /* Soft diagonal satin reflection across the matte glass facade */
+    linear-gradient(132deg, rgba(255,248,235,.09) 0%, rgba(255,248,235,.02) 38%, transparent 62%, rgba(200,157,40,.05) 100%),
+    /* Matte warm charcoal-espresso glass body (sunlit front-right face) */
+    linear-gradient(170deg, #2d2722 0%, #211d19 52%, #161310 100%);
+}
+.gw.l{
+  background:
+    /* Crisp dark vertical window mullions (5 bays) */
+    linear-gradient(90deg, rgba(10,9,8,.94) 2px, rgba(255,248,236,.04) 2px 3px, transparent 3px) 0 0/calc(var(--s)/5) 100%,
+    /* Deep shadow directly under each overhanging slab band */
+    linear-gradient(180deg, rgba(8,7,6,.88) 0%, rgba(14,12,10,.44) 24%, rgba(44,38,32,.08) 60%, rgba(8,7,6,.54) 100%) 0 0/100% var(--G,70px),
+    /* Subtle satin reflection on shaded left-front face */
+    linear-gradient(145deg, rgba(255,248,235,.06) 0%, transparent 50%),
+    /* Deeper matte espresso-charcoal glass body (shaded left-front face) */
+    linear-gradient(170deg, #231f1b 0%, #191613 54%, #100e0c 100%);
+}
+.gw.b,.gw.r{
+  opacity:calc(var(--column-opacity,1) * 0.92);
+  background:
+    linear-gradient(90deg, rgba(8,7,6,.95) 2px, transparent 2px) 0 0/calc(var(--s)/5) 100%,
+    linear-gradient(180deg, rgba(8,7,6,.90) 0%, rgba(36,31,27,.16) 26%, transparent 58%) 0 0/100% var(--G,70px),
+    linear-gradient(160deg, #1b1815 0%, #110f0d 55%, #090807 100%);
+}
+.gw.f{left:calc(var(--s)/-2);top:calc(var(--s)/2);transform:rotateX(90deg)}
+.gw.b{left:calc(var(--s)/-2);top:calc(var(--s)/-2);transform:rotateX(90deg)}
+.gw.l{left:calc(var(--s)/-2);top:calc(var(--s)/-2);transform:rotateZ(90deg) rotateX(90deg)}
+.gw.r{left:calc(var(--s)/2);top:calc(var(--s)/-2);transform:rotateZ(90deg) rotateX(90deg)}
+
+.col{
+  position:absolute;width:6px;height:var(--column-height,130px);
+  background:linear-gradient(90deg, #2d2924 0%, #141210 65%, #3d3730 100%);
+  transform-origin:0 0;transform:rotateX(90deg);
+  left:calc(var(--s)/2*var(--x) - 3px);top:calc(var(--s)/2*var(--y));
+  opacity:var(--column-opacity,1);
+}
+.spine{
+  position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);
+  height:var(--s);width:12px;background:#141311;border-radius:3px;
+  transform-origin:left center;opacity:0;pointer-events:none;
+}
+/* True 3D extruded cream page-block & hardcover back board for MYM BOOK (identical geometry to companion books) */
+.book-block{
+  position:absolute;
+  width:calc(var(--s) * 0.96);
+  height:calc(var(--s) * 0.96);
+  left:calc(var(--s) * -0.48);
+  top:calc(var(--s) * -0.48);
+  transform-origin:center center;
+  transform-style:preserve-3d;
+  opacity:0;
+  pointer-events:none;
+}
+.book-block .bb-front{
+  position:absolute;left:2%;bottom:1.5%;width:96%;height:14px;
+  transform-origin:bottom center;transform:translateZ(-14px) rotateX(-90deg);
+  background:repeating-linear-gradient(180deg, #faf6ee 0 1.5px, #d6ccb8 1.5px 3px);
+  border:1px solid #7d7362;
+}
+.book-block .bb-right{
+  position:absolute;right:1.5%;top:2%;width:14px;height:96%;
+  transform-origin:right center;transform:translateZ(-14px) rotateY(90deg);
+  background:repeating-linear-gradient(180deg, #efe8da 0 1.5px, #c4b8a1 1.5px 3px);
+  border:1px solid #6b6150;
+}
+.book-block .bb-left{
+  position:absolute;left:1.5%;top:2%;width:14px;height:96%;
+  transform-origin:left center;transform:translateZ(-14px) rotateY(-90deg);
+  background:repeating-linear-gradient(180deg, #f7f2e7 0 1.5px, #cfc3ab 1.5px 3px);
+  border:1px solid #7d7362;
+}
+.book-block .bb-back{
+  position:absolute;inset:-1%;border-radius:11px;
+  transform:translateZ(-15px);
+  background:#141311;border:1.5px solid #090807;
+  box-shadow:0 22px 44px rgba(20,19,17,.28);
+}
+.roof.is-book{
+  width:calc(var(--s) * 0.96) !important;
+  height:calc(var(--s) * 0.96) !important;
+  left:calc(var(--s) * -0.48) !important;
+  top:calc(var(--s) * -0.48) !important;
+  border-radius:11px !important;
+  background:linear-gradient(145deg, #23201c 0%, #131210 100%) !important;
+  border:1.5px solid var(--volt) !important;
+  box-shadow:none !important;
+}
+.roof.is-book::after{
+  content:"";position:absolute;inset:4.5%;
+  border:1px solid rgba(200,157,40,.42);border-radius:6px;pointer-events:none;
+}
+.tg{
+  display:flex;justify-content:space-between;align-items:center;
+  font:normal 600 calc(var(--s)*.038)/1.2 "JetBrains Mono",ui-monospace,monospace;
+  letter-spacing:-.02em;margin-bottom:5%;padding-bottom:3.5%;
+  border-bottom:1px solid var(--border-hair);
+}
+.tg em{font-style:normal;background:var(--volt-soft);padding:2px 6px;border-radius:4px;font-size:.8em;color:var(--ink);border:1px solid var(--volt)}
+
+/* 3-Sector Orbital Arbiter Ring & Interactive Satellite Pods */
+.ring-track{
+  position:absolute;
+  width:calc(var(--s) * 2.15);
+  height:calc(var(--s) * 2.15);
+  left:calc(var(--s) * -1.075);
+  top:calc(var(--s) * -1.075);
+  border-radius:50%;
+  border:1.5px dashed rgba(200,157,40,.46);
+  box-shadow:inset 0 0 36px rgba(200,157,40,.08);
+  transform-style:preserve-3d;
+  pointer-events:none;
+}
+.ring-track::before{
+  content:"";position:absolute;inset:12%;border-radius:50%;
+  border:1px solid rgba(20,19,17,.14);
+}
+.ring-pod{
+  position:absolute;
+  z-index:2;
+  width:calc(var(--s) * 0.96);
+  height:calc(var(--s) * 0.96);
+  left:calc(var(--s) * -0.48);
+  top:calc(var(--s) * -0.48);
+  border-radius:11px;
+  padding:6.5%;
+  backface-visibility:visible;
+  transform-style:preserve-3d;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  cursor:pointer;
+  transition:border-color .22s ease, box-shadow .22s ease;
+}
+.roof.is-book{
+  z-index:12 !important;
+}
+.book-block{
+  z-index:11 !important;
+}
+/* Real 3D extruded cream page-edges + bottom hardcover board beneath the flat book cover */
+.ring-pod .pod-pages-front{
+  position:absolute;left:2%;bottom:1.5%;width:96%;height:14px;
+  transform-origin:bottom center;transform:translateZ(-14px) rotateX(-90deg);
+  background:repeating-linear-gradient(180deg, #faf6ee 0 1.5px, #d6ccb8 1.5px 3px);
+  border:1px solid #7d7362;pointer-events:none;
+}
+.ring-pod .pod-pages-right{
+  position:absolute;right:1.5%;top:2%;width:14px;height:96%;
+  transform-origin:right center;transform:translateZ(-14px) rotateY(90deg);
+  background:repeating-linear-gradient(180deg, #efe8da 0 1.5px, #c4b8a1 1.5px 3px);
+  border:1px solid #6b6150;pointer-events:none;
+}
+.ring-pod .pod-back-board{
+  position:absolute;inset:-1%;border-radius:11px;
+  transform:translateZ(-15px);
+  background:#141311;border:1.5px solid #090807;
+  box-shadow:0 22px 44px rgba(20,19,17,.28);pointer-events:none;
+}
+.ring-pod > .pod-head,
+.ring-pod > .pod-title,
+.ring-pod > .pod-list{
+  transform:translateZ(2px);
+}
+.ring-pod.source-pod{
+  background:linear-gradient(145deg, #23201c 0%, #131210 100%);
+  color:#faf8f5;
+  border:1.5px solid rgba(200,157,40,.75);
+}
+.ring-pod.manpower-pod{
+  background:linear-gradient(145deg, #2c2823 0%, #181613 100%);
+  color:#faf8f5;
+  border:1.5px solid rgba(200,157,40,.55);
+}
+.ring-pod.manpower-pod .pod-row{
+  background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.12);
+  color:#faf8f5;
+}
+.ring-pod.manpower-pod .pod-row b{
+  background:var(--volt);
+  color:#141311;
+}
+.ring-pod.is-front{
+  border-color:var(--volt);
+  box-shadow:0 0 0 2px rgba(200,157,40,.55);
+}
+.pod-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font:600 calc(var(--s) * 0.032)/1 "JetBrains Mono",monospace;
+  padding-bottom:4%;border-bottom:1px solid rgba(128,128,128,.22);
+}
+.pod-head em{
+  font-style:normal;padding:2px 6px;border-radius:4px;font-size:.82em;
+  background:var(--volt);color:#141311;
+}
+.pod-title{
+  font-family:Anton,Impact,sans-serif;
+  font-size:calc(var(--s) * 0.095);
+  line-height:.96;text-transform:uppercase;letter-spacing:-.01em;margin:4% 0 2%;
+}
+.pod-list{display:flex;flex-direction:column;gap:3.5%}
+.pod-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font:500 calc(var(--s) * 0.028)/1.15 "JetBrains Mono",monospace;
+  padding:3% 4%;border-radius:6px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+}
+.manpower-pod .pod-row{background:#fff;border-color:var(--border-strong)}
+.pod-row b{color:var(--volt)}
+.manpower-pod .pod-row b{color:var(--ink);background:var(--volt-soft);padding:1px 5px;border-radius:4px}
+
+/* Bottom Stage Phase & Page Dots Ticker */
+.hud-bottom{
+  position:absolute;
+  left:50%;
+  bottom:calc(22px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:rgba(250,248,245,.90);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border-strong);
+  box-shadow:0 8px 24px rgba(20,19,17,.06);
+  border-radius:99px;
+  padding:7px 16px;
+  z-index:6;
+}
+.phase-label{
+  font:600 11px/1 "JetBrains Mono",monospace;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  min-width:144px;
+  color:var(--ink);
+}
+.dots{display:flex;gap:4px}
+.dots i{
+  width:7px;height:7px;border-radius:50%;
+  border:1.5px solid var(--ink);
+  transition:background .18s, transform .18s, border-color .18s;
+}
+.dots i.on{background:var(--volt);border-color:var(--volt);transform:scale(1.2)}
+
+/* =========================================================
+   SECTION 02: SOURCE · MATERIAL E-COMMERCE SHOWCASE
+   ========================================================= */
+.next{
+  background:#11100e;
+  color:#faf8f5;
+  border-radius:48px 48px 0 0;
+  padding:92px 6vw 96px;
+  position:relative;
+  z-index:6;
+  border-top:1px solid rgba(200,157,40,.28);
+}
+.reveal{
+  opacity:0;
+  transform:translateY(28px);
+  transition:opacity .75s var(--ease-expo), transform .75s var(--ease-expo);
+}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal.d1{transition-delay:.08s}
+.reveal.d2{transition-delay:.16s}
+.reveal.d3{transition-delay:.24s}
+
+.next-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;
+  gap:24px;margin-bottom:42px;
+}
+.next .mono{font:12px "JetBrains Mono",monospace;color:var(--volt);text-transform:uppercase;letter-spacing:.06em}
+.next h2{
+  font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:clamp(42px,6.2vw,84px);line-height:.93;letter-spacing:-.02em;margin:10px 0 12px;
+}
+.next-sub{font-size:16.5px;color:#a8a299;max-width:54ch;margin:0;line-height:1.5}
+
+.proof-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:44px}
+.proof-stat{
+  background:#181614;border:1px solid rgba(255,255,255,.09);border-radius:18px;
+  padding:20px 22px;transition:border-color .28s ease, transform .28s var(--ease-expo);
+}
+.proof-stat:hover{border-color:var(--volt);transform:translateY(-3px)}
+.proof-stat strong{display:block;font-family:Anton,sans-serif;font-size:clamp(32px,3.8vw,48px);line-height:.95;color:var(--volt);letter-spacing:-.01em}
+.proof-stat span{display:block;font:500 11px/1.4 "JetBrains Mono",monospace;color:#a8a299;margin-top:8px}
+
+.ecom-showcase{
+  display:grid;grid-template-columns:minmax(260px, 340px) 1fr;
+  gap:36px;align-items:center;margin-bottom:40px;
+}
+.ecom-aside{display:flex;flex-direction:column;gap:16px}
+.ecom-badge{
+  display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  font:600 10.5px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--volt);background:rgba(200,157,40,.12);border:1px solid rgba(200,157,40,.35);
+  padding:6px 12px;border-radius:99px;
+}
+.ecom-badge i{width:7px;height:7px;border-radius:50%;background:var(--volt);animation:pulseDot 1.8s ease-in-out infinite}
+.ecom-step-num{
+  font:600 12.5px/1 "JetBrains Mono",monospace;color:#a8a299;letter-spacing:.06em;
+  padding-bottom:6px;border-bottom:2px solid var(--volt);align-self:flex-start;
+}
+.ecom-aside h3{
+  font-family:Anton,Impact,sans-serif;font-weight:400;
+  font-size:clamp(32px, 3.2vw, 46px);line-height:.96;text-transform:uppercase;
+  letter-spacing:-.015em;color:#faf8f5;margin:0;
+}
+.ecom-aside p{font-size:14.5px;line-height:1.55;color:#b5afa6;margin:0}
+.ecom-meta-line{
+  padding-top:12px;border-top:1px solid rgba(255,255,255,.12);
+  display:flex;justify-content:space-between;align-items:center;
+  font:500 11.5px/1.3 "JetBrains Mono",monospace;color:#8e887f;
+}
+.ecom-meta-line b{color:#141311;background:var(--volt);padding:3px 8px;border-radius:5px;font-weight:600}
+
+.app-window{
+  background:var(--card);color:var(--ink);
+  border:1.5px solid rgba(200,157,40,.45);border-radius:24px;
+  overflow:hidden;box-shadow:0 28px 64px rgba(0,0,0,.48);
+}
+.app-topbar{
+  background:#ede8df;border-bottom:1px solid var(--border-hair);
+  padding:12px 18px;display:flex;align-items:center;gap:14px;
+}
+.win-dots{display:flex;gap:6px}
+.win-dots i{width:10px;height:10px;border-radius:50%;background:#c7c0b4;display:block}
+.win-dots i:first-child{background:#d48c70}
+.win-dots i:nth-child(2){background:#d9b45b}
+.win-dots i:last-child{background:#82a88e}
+.win-url{
+  flex:1;max-width:440px;background:#faf8f5;border:1px solid var(--border-hair);
+  border-radius:99px;padding:5px 14px;font:500 11.5px/1.2 "JetBrains Mono",monospace;
+  color:var(--slate);display:flex;align-items:center;justify-content:space-between;
+}
+.win-url span.tag-pill{
+  font-size:9.5px;background:var(--volt-soft);color:var(--ink);
+  border:1px solid var(--volt);padding:2px 7px;border-radius:99px;
+}
+.app-body{padding:28px 30px;display:grid;grid-template-columns:1.15fr 0.95fr;gap:28px;align-items:stretch}
+.app-col-title{font:600 15px/1.2 Inter,sans-serif;color:var(--ink);margin:0 0 14px;display:flex;align-items:center;justify-content:space-between}
+.app-col-title small{font:500 10.5px/1 "JetBrains Mono",monospace;color:var(--slate);text-transform:uppercase}
+
+.mat-table{border:1px solid var(--border-strong);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.mat-head,.mat-row{display:grid;grid-template-columns:1.6fr 0.8fr 0.75fr;gap:10px;padding:10px 14px;align-items:center}
+.mat-head{background:#141311;color:#faf8f5;font:600 11px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.mat-row{font:500 13px/1.3 Inter,sans-serif;border-bottom:1px solid var(--border-hair);background:#fff;cursor:pointer;transition:background .18s ease}
+.mat-row:nth-child(even){background:#f6f3ed}
+.mat-row:last-child{border-bottom:0}
+.mat-row:hover,.mat-row.active{background:var(--volt-soft)}
+.mat-row b{font-weight:600;color:var(--ink)}
+.mat-row .deliv-pill{
+  font:600 11px/1 "JetBrains Mono",monospace;padding:4px 7px;border-radius:6px;
+  background:var(--mist);border:1px solid var(--border-strong);text-align:center;color:var(--ink);
+}
+.mat-row.active .deliv-pill{background:var(--ink);color:var(--volt);border-color:var(--ink)}
+
+.partner-box{
+  background:#f2efe8;border:1px solid var(--border-strong);border-radius:14px;
+  padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+}
+.partner-box strong{display:block;font-size:14px;color:var(--ink)}
+.partner-box span{display:block;font:400 12px/1.3 Inter,sans-serif;color:var(--slate);margin-top:2px}
+.confirm-demo-btn{
+  font:600 12.5px/1 Inter,sans-serif;background:#141311;color:#faf8f5;
+  border:1px solid #141311;border-radius:10px;padding:11px 18px;cursor:pointer;
+  transition:all .22s var(--ease-expo);
+}
+.confirm-demo-btn:hover{background:var(--volt);color:#141311;border-color:var(--volt)}
+
+.sched-list{display:flex;flex-direction:column;gap:11px;justify-content:space-between}
+.sched-row{
+  display:grid;grid-template-columns:122px 1fr;gap:12px;align-items:center;
+  padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .18s ease;
+}
+.sched-row:hover,.sched-row.active{background:rgba(200,157,40,.14)}
+.sched-lbl strong{display:block;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.2}
+.sched-lbl small{display:block;font:400 10.5px/1.2 "JetBrains Mono",monospace;color:var(--slate);margin-top:2px}
+.sched-lane{
+  position:relative;height:18px;
+  background:repeating-linear-gradient(90deg, rgba(20,19,17,.06) 0 1px, transparent 1px 20%);
+  border-radius:4px;
+}
+.sched-block{
+  position:absolute;top:1px;bottom:1px;left:var(--start, 0%);width:var(--span, 20%);
+  background:#6e5628;border-radius:4px;
+  transition:background .22s ease, transform .22s var(--ease-expo), box-shadow .22s ease;
+}
+.sched-row.active .sched-block,.sched-row:hover .sched-block{
+  background:var(--volt);box-shadow:0 0 0 1.5px var(--ink);transform:scaleY(1.12);
+}
+.sched-note{
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--border-hair);
+  font:500 11.5px/1.4 "JetBrains Mono",monospace;color:var(--slate);
+}
+.app-footnote{
+  background:#f7f4ee;border-top:1px solid var(--border-hair);padding:10px 24px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
+  font:italic 400 11.5px/1.3 Inter,sans-serif;color:var(--slate);
+}
+
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.b-card{
+  background:#181614;border:1px solid rgba(255,255,255,.09);border-radius:22px;
+  padding:26px;display:flex;flex-direction:column;justify-content:space-between;
+  transition:border-color .28s var(--ease-expo), transform .28s var(--ease-expo), box-shadow .28s var(--ease-expo);
+}
+.b-card:hover{border-color:rgba(200,157,40,.55);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.b-card.span-4{grid-column:span 4}
+.b-tag{font:11.5px "JetBrains Mono",monospace;color:#8e887f;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px;letter-spacing:.03em}
+.b-tag b{color:var(--volt);font-weight:500}
+.b-card h3{font-size:20px;font-weight:500;margin:0 0 8px;color:#faf8f5}
+.b-card p{font-size:13.5px;color:#a8a299;margin:0 0 18px;line-height:1.5}
+
+/* =========================================================
+   SECTION 03: INTERACTIVE 10-SHEET SPECIFICATION DECK
+   ========================================================= */
+.levels-sec{
+  background:var(--mist);color:var(--ink);
+  padding:88px 6vw 104px;border-top:1px solid var(--border-strong);
+  position:relative;z-index:6;overflow:hidden;
+}
+.sec-eyebrow{font:600 11.5px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--slate)}
+.levels-head{
+  max-width:1040px;margin:0 auto 38px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;
+}
+.levels-sec h2{
+  font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:clamp(40px,5.6vw,76px);line-height:.93;letter-spacing:-.02em;margin:10px 0 12px;
+}
+.levels-sub{font-size:16.5px;color:var(--slate);max-width:52ch;margin:0;line-height:1.5}
+
+.deck-controls{display:flex;align-items:center;gap:10px}
+.deck-btn{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--border-strong);
+  background:var(--card);color:var(--ink);font-size:18px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 4px 12px rgba(20,19,17,.06);transition:all .22s var(--ease-expo);
+}
+.deck-btn:hover{background:var(--ink);color:var(--volt);border-color:var(--ink);transform:translateY(-1.5px)}
+.deck-counter{
+  font:600 12px/1 "JetBrains Mono",monospace;padding:10px 14px;border-radius:99px;
+  background:var(--card);border:1px solid var(--border-strong);color:var(--ink);
+  min-width:94px;text-align:center;
+}
+
+.v-deck-shell{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:1fr 34px;gap:22px;align-items:center}
+.v-pages-stack{position:relative;height:504px;perspective:1600px;user-select:none}
+.deck-timer-bar{
+  position:absolute;left:24px;right:24px;top:54px;height:2.5px;border-radius:99px;
+  background:rgba(20,19,17,.08);overflow:hidden;z-index:30;pointer-events:none;
+}
+.deck-timer-bar i{display:block;width:100%;height:100%;background:var(--volt);transform-origin:left center;transform:scaleX(0)}
+
+.tier-card{
+  position:absolute;left:0;right:0;top:54px;height:416px;
+  background:var(--card);border:1.5px solid var(--border-strong);border-radius:24px;
+  padding:32px 38px;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 22px 48px rgba(20,19,17,.11);transform-origin:center top;
+  transition:transform .68s cubic-bezier(.22,1,.36,1), opacity .58s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .3s ease;
+  cursor:pointer;
+}
+.tier-card.is-active{cursor:default;border-color:var(--volt);box-shadow:0 28px 64px rgba(20,19,17,.16)}
+.tier-card.featured{background:#141311;color:#faf8f5;border:1.5px solid var(--volt)}
+.tier-card.featured.is-active{box-shadow:0 28px 64px rgba(20,19,17,.32)}
+.tier-card.sage-page{background:linear-gradient(145deg, #e5ece7 0%, #d5dfd9 100%);color:var(--ink);border-color:rgba(20,19,17,.26)}
+.tier-card.brass-page{background:linear-gradient(145deg, #f6eedc 0%, #eadbc0 100%);color:var(--ink);border-color:rgba(200,157,40,.55)}
+.tier-card.featured .tier-meta{color:#a8a299}
+.tier-card.featured ul li{border-bottom-color:rgba(255,255,255,.1);color:#e2ddd5}
+.tier-card.sage-page ul li,.tier-card.brass-page ul li{border-bottom-color:rgba(20,19,17,.14)}
+
+.tier-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.tier-badge{
+  font:600 10.5px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em;
+  padding:5px 12px;border-radius:99px;border:1px solid var(--border-strong);background:var(--mist);color:var(--ink);
+}
+.tier-card.featured .tier-badge{background:var(--volt);border-color:var(--volt);color:#141311}
+.tier-card.sage-page .tier-badge,.tier-card.brass-page .tier-badge{background:rgba(250,248,245,.88)}
+.tier-head-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.tier-price{font-family:Anton,sans-serif;font-size:clamp(34px,4vw,52px);line-height:.96;letter-spacing:-.01em;margin:2px 0 4px}
+.tier-meta{font:12px "JetBrains Mono",monospace;color:var(--slate)}
+.tier-card ul{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 28px}
+.tier-card ul li{
+  font-size:13.5px;padding:9px 0;border-bottom:1px solid var(--border-hair);
+  display:flex;justify-content:space-between;gap:12px;
+}
+
+.v-dots{display:flex;flex-direction:column;align-items:center;gap:10px}
+.v-dots button{
+  width:10px;height:10px;padding:0;border-radius:99px;border:1.5px solid var(--ink);
+  background:transparent;cursor:pointer;transition:all .28s var(--ease-expo);
+}
+.v-dots button.on{height:28px;background:var(--volt);border-color:var(--volt)}
+
+/* Final CTA Banner & Footer */
+.cta-band{background:#11100e;color:#faf8f5;padding:88px 6vw 54px;position:relative;z-index:6}
+.cta-box{
+  background:linear-gradient(135deg, #f3ecde 0%, #e5dcc9 100%);
+  color:var(--ink);border:1px solid rgba(200,157,40,.5);border-radius:28px;
+  padding:46px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:28px;
+  box-shadow:0 24px 48px rgba(0,0,0,.35);
+}
+.cta-box h2{
+  font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:clamp(38px,5.5vw,70px);line-height:.93;letter-spacing:-.02em;margin:8px 0 10px;
+}
+.cta-box p{font-size:16px;color:#3d3a34;margin:0;max-width:44ch;line-height:1.5}
+
+.site-footer{
+  margin-top:58px;padding-top:28px;border-top:1px solid rgba(255,255,255,.1);
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:24px;
+  font:400 12px/1.6 "JetBrains Mono",monospace;color:#8e887f;
+}
+.site-footer strong{font-family:Anton,sans-serif;font-size:22px;color:#faf8f5;letter-spacing:.01em;margin-right:10px}
+.footer-links{display:flex;flex-wrap:wrap;gap:20px}
+.footer-links a{color:#c9c3b8;text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--volt)}
+
+/* Slide-Over Project Book Builder Drawer */
+.drawer-backdrop{
+  position:fixed;inset:0;background:rgba(14,13,11,.58);backdrop-filter:blur(6px);
+  z-index:40;opacity:0;pointer-events:none;transition:opacity .28s ease;
+}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:12px;right:12px;bottom:12px;width:min(440px, calc(100vw - 24px));
+  background:var(--card);border:1px solid var(--border-strong);box-shadow:0 24px 60px rgba(0,0,0,.28);
+  border-radius:24px;padding:28px;z-index:50;display:flex;flex-direction:column;justify-content:space-between;
+  transform:translateX(110%);transition:transform .36s var(--ease-expo);overflow-y:auto;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.drawer-top h3{font-family:Anton,sans-serif;font-size:30px;text-transform:uppercase;margin:0;letter-spacing:-.01em}
+.close-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-strong);background:var(--mist);cursor:pointer;font-size:18px}
+.field{margin-bottom:18px}
+.field label{display:block;font:500 11.5px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;color:var(--slate)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{
+  font:500 13px Inter,sans-serif;padding:10px 8px;border:1px solid var(--border-strong);
+  border-radius:10px;background:#fff;cursor:pointer;transition:all .2s;
+}
+.seg button.on{background:var(--volt-soft);border-color:var(--volt);font-weight:600;color:var(--ink)}
+.field input[type="range"]{width:100%;accent-color:var(--volt)}
+.field input[type="text"]{
+  width:100%;padding:12px 14px;border:1px solid var(--border-strong);border-radius:10px;
+  font:inherit;font-size:14px;background:#fff;
+}
+.est-box{background:var(--mist);border:1px solid var(--border-strong);border-radius:14px;padding:16px;margin:16px 0}
+.est-box .mono-sm{font:11px "JetBrains Mono",monospace;color:var(--slate)}
+.est-box .price{font-family:Anton,sans-serif;font-size:36px;letter-spacing:-.01em;margin:4px 0;color:var(--ink)}
+
+@media (max-width:960px){
+  .b-card.span-4{grid-column:span 12}
+  .ecom-showcase{grid-template-columns:1fr}
+  .app-body{grid-template-columns:1fr}
+  .proof-bar{grid-template-columns:repeat(2,1fr)}
+  .v-deck-shell{grid-template-columns:1fr}
+  .v-dots{flex-direction:row;justify-content:center;margin-top:8px}
+  .v-dots button.on{width:28px;height:10px}
+  .v-pages-stack{height:568px}
+  .deck-timer-bar{top:44px}
+  .tier-card{top:44px;height:496px;padding:24px 22px}
+  .tier-card ul{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .nav .l{display:none}
+  .nav{padding-left:16px}
+  .stage{--s:clamp(138px,38vw,192px)}
+  .left-panel{left:5vw;top:24%;width:90vw}
+  .hero p{font-size:15px;margin-bottom:18px}
+  .spec-strip,.ed-points{display:none}
+  .ed-title{font-size:28px;margin-bottom:8px}
+  .ed-lead{font-size:13.5px;margin-bottom:10px}
+  .sw{right:auto;left:68%;top:64%}
+  .next{border-radius:36px 36px 0 0;padding:56px 5vw}
+  .cta-box{padding:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .scene,.lay,.col{will-change:auto}
+  .line-mask span,.kicker,.hero p,.hero-actions,.spec-strip,.holo-scan::after,.holo-elev,.gw{animation:none;opacity:1;transform:none}
+  .reveal{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header class="nav" id="topNav">
+  <span class="brand-lockup" data-go="0">
+    <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M32 6C46.36 6 58 17.64 58 32C58 46.36 46.36 58 32 58" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M32 58C17.64 58 6 46.36 6 32C6 17.64 17.64 6 32 6" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="4 6"/>
+      <path d="M16 40C16 26 28 18 44 22C38 36 26 44 16 40Z" stroke="currentColor" stroke-width="4"/>
+      <line x1="32" y1="8" x2="32" y2="23" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <span class="logo">MYM</span>
+  </span>
+  <button class="l on" data-go="0">Plan</button>
+  <button class="l" data-go="1">Source</button>
+  <button class="l" data-go="2">Build</button>
+  <button class="btn" id="req">Request a project book</button>
+</header>
+
+<div class="wrap" id="wrap">
+  <div class="stage" id="stage">
+    <!-- 00 · HERO PANEL -->
+    <div class="left-panel hero" id="hero">
+      <div class="kicker"><i></i> BIS-Standard Residential OS · DPIIT Recognised</div>
+      <h1>
+        <span class="line-mask"><span>Construction</span></span>
+        <span class="line-mask"><span>without</span></span>
+        <span class="line-mask"><span>compromise</span></span>
+      </h1>
+      <p>Plan, source, and build your home on one platform—to the standards of the Bureau of Indian Standards.</p>
+      <div class="hero-actions">
+        <button class="btn sq-btn" data-go="1">Explore the 19-page book ↓</button>
+      </div>
+      <div class="spec-strip">
+        <span><b>IS-CODED</b> 58-ITEM BOQ</span>
+        <span><b>BIS-MARKED</b> SITE SUPPLY</span>
+        <span><b>TESTED</b> CLASS A/B/C CREWS</span>
+      </div>
+    </div>
+
+    <!-- 01 & 03 · ARBITER RING EDITORIAL PANEL -->
+    <aside class="left-panel" id="arbiterHud" aria-live="polite">
+      <div class="ed-pills" role="tablist" aria-label="Platform Sectors">
+        <button type="button" class="ed-pill on" id="rPill0" data-ring-jump="0">01 · Plan</button>
+        <button type="button" class="ed-pill" id="rPill1" data-ring-jump="1">02 · Source</button>
+        <button type="button" class="ed-pill" id="rPill2" data-ring-jump="2">03 · Manpower</button>
+      </div>
+      <div class="ed-eyebrow" id="ringEyebrow">01 · PLAN · THE 19-PAGE PROJECT BOOK</div>
+      <h2 class="ed-title" id="ringTitle">Every drawing, bag<br>&amp; rupee locked<br>before you start.</h2>
+      <p class="ed-lead" id="ringLead">One complete, BIS-coded project book so you never face hidden contractor markups or mid-build surprises.</p>
+      <ul class="ed-points" id="ringPoints">
+        <li><b>WHAT IT DOES</b><span>Fixes exact quantities &amp; IS codes for all 58 construction items.</span></li>
+        <li><b>WHAT YOU GET</b><span>CAD drawings, 127-day schedule &amp; fixed-rate BOQ in 19 pages.</span></li>
+        <li><b>YOUR BENEFIT</b><span>Bank-loan ready &amp; prevents 15–25% budget overrun.</span></li>
+      </ul>
+      <div class="ed-cta-row">
+        <button type="button" class="btn sq-btn" id="reqBind">Get Your Project Book →</button>
+        <span class="ed-note" id="ringNote">Scroll down to enlarge book &amp; open 19-page loop ↓</span>
+      </div>
+    </aside>
+
+    <!-- 02A · DEEP BOOK BREAKDOWN PANEL (WHILE BOOK ENLARGES & OPENS) -->
+    <aside class="left-panel" id="bookIntroHud" aria-live="polite">
+      <div class="ed-eyebrow">INSIDE THE 19-PAGE MYM PROJECT BOOK</div>
+      <h2 class="ed-title">One bound blueprint<br>that governs every<br>rupee, bag &amp; day.</h2>
+      <p class="ed-lead">As the book opens, your entire home is organized into four BIS-verified chapters—so contractors cannot inflate rates or dilute materials.</p>
+      <ul class="ed-points">
+        <li><b>PAGES 01–04 · CAD</b><span>Architectural floor plans, footing/column grids &amp; roof slab schedules (IS 456).</span></li>
+        <li><b>PAGES 05–08 · BOQ</b><span>58 work items priced line-by-line with exact quantities and governing IS codes.</span></li>
+        <li><b>PAGES 09–16 · SUPPLY</b><span>127-day critical-path timeline synced to ISI-marked cement, steel &amp; brick drops.</span></li>
+        <li><b>PAGES 17–19 · BUILD</b><span>Class A/B tested crews, 42-point lab cube/slump audits &amp; 10-year structural cover.</span></li>
+      </ul>
+      <div class="ed-cta-row">
+        <button type="button" class="btn sq-btn" id="reqIntroBook">Configure Your 19-Page Book →</button>
+        <span class="ed-note">Opens into live 19-page loop as you scroll ↓</span>
+      </div>
+    </aside>
+
+    <!-- 02B · LIVE 19-PAGE INFINITE LOOP READOUT -->
+    <aside class="left-panel" id="loopHud" aria-live="polite">
+      <div class="ed-status"><i></i><span id="loopStatusText">IN PROGRESS · INFINITE SPEC LOOP</span></div>
+      <div class="ed-eyebrow" id="loopType">PAGE 01 / 19 · MAIN DIAGRAM</div>
+      <h2 class="ed-title" id="loopTitle">01 · Drawings</h2>
+      <p class="ed-lead" id="loopDesc">Complete architectural floor plans, centerline grids, and structural RCC detailing engineered to Bureau of Indian Standards IS 456:2000.</p>
+      <div class="ed-meta-bar" id="loopMetaBar">
+        <span id="loopSub">MAIN SHEET · BIS CAD</span>
+        <b id="loopTag">IS 456</b>
+      </div>
+    </aside>
+
+    <div class="sw">
+      <div class="scene" id="scene" role="img" aria-label="An architectural building that compresses into the 19-page MYM Project Book, orbits with Source and Manpower sections, and opens into a 19-page specification loop"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <span class="phase-label" id="phaseLabel">00 · ELEVATION (5 LVL)</span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 02: SOURCE · SCHEDULED E-COMMERCE PREVIEW -->
+<section class="next" id="next">
+  <div class="next-head reveal">
+    <div>
+      <div class="mono">02 · Source · Material E-Commerce</div>
+      <h2>Order materials on schedule.</h2>
+      <p class="next-sub">Auto-batched from your project book. Delivered from local partner shops right before each stage starts.</p>
+    </div>
+    <button class="btn" style="background:var(--volt);color:#141311;border-color:var(--volt)" id="req2">Get Sample Book →</button>
+  </div>
+
+  <div class="proof-bar reveal d1">
+    <div class="proof-stat"><strong>58</strong><span>IS-CODED BOQ ITEMS</span></div>
+    <div class="proof-stat"><strong>100%</strong><span>ISI / BIS-MARKED SUPPLY</span></div>
+    <div class="proof-stat"><strong>127</strong><span>DAYS STAGE-BY-STAGE</span></div>
+    <div class="proof-stat"><strong>400</strong><span>TESTED CREW MAN-DAYS</span></div>
+  </div>
+
+  <div class="ecom-showcase reveal d2">
+    <aside class="ecom-aside" id="ecomAside">
+      <div class="ecom-badge"><i></i><span>PLATFORM PREVIEW</span></div>
+      <div class="ecom-step-num" id="ecomStepNum">BATCH 01 / 04 · DAY 06</div>
+      <h3 id="ecomTitle">Cement &amp; Fe500D Steel</h3>
+      <p id="ecomDesc">302 bags cement (IS 1489) + 2,359 kg steel (IS 1786) arrive Day 6—two days before Footings start.</p>
+      <div class="ecom-meta-line">
+        <span id="ecomStage">STAGE: FOOTINGS (DAY 8–17)</span>
+        <b id="ecomCode">IS 1489 / 1786</b>
+      </div>
+    </aside>
+
+    <div class="app-window" role="region" aria-label="MYM Supply E-Commerce Platform Concept Preview">
+      <div class="app-topbar">
+        <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="win-url">
+          <span>app.mymprojects.in/supply</span>
+          <span class="tag-pill" id="pilotScaleBadge">SELAYUR PILOT · 650 FT²</span>
+        </div>
+      </div>
+
+      <div class="app-body">
+        <div>
+          <div class="app-col-title">
+            <span>Your materials</span>
+            <small>From BOQ</small>
+          </div>
+          <div class="mat-table" id="matTable">
+            <div class="mat-head">
+              <span>Material</span>
+              <span>Order</span>
+              <span>Deliver by</span>
+            </div>
+            <div class="mat-row active" data-batch="0">
+              <span>Cement, IS 1489</span>
+              <b id="tblCem">302 bags</b>
+              <span class="deliv-pill">Day 6</span>
+            </div>
+            <div class="mat-row" data-batch="0">
+              <span>Steel Fe500D, IS 1786</span>
+              <b id="tblSteel">2,359 kg</b>
+              <span class="deliv-pill">Day 6</span>
+            </div>
+            <div class="mat-row" data-batch="1">
+              <span>Bricks, IS 12894</span>
+              <b id="tblBlk">13,026 nos</b>
+              <span class="deliv-pill">Day 36</span>
+            </div>
+            <div class="mat-row" data-batch="2">
+              <span>Vitrified tiles, IS 15622</span>
+              <b id="tblTile">471 sqft</b>
+              <span class="deliv-pill">Day 99</span>
+            </div>
+            <div class="mat-row" data-batch="3">
+              <span>Overhead tank 1000 L</span>
+              <b id="tblTank">1 nos</b>
+              <span class="deliv-pill">Day 105</span>
+            </div>
+          </div>
+
+          <div class="partner-box">
+            <div>
+              <strong>Partner shop near your site</strong>
+              <span>BIS-marked material · Direct site drop</span>
+            </div>
+            <button type="button" class="confirm-demo-btn" id="confirmSupplyBtn">Confirm order</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div class="app-col-title">
+              <span>Schedule from your project book</span>
+              <small>127 Days</small>
+            </div>
+            <div class="sched-list" id="schedList">
+              <div class="sched-row active" data-batch="0">
+                <div class="sched-lbl"><strong>Footings</strong><small>Day 8 to 17</small></div>
+                <div class="sched-lane"><div class="sched-block" style="--start:6%;--span:10%"></div></div>
+              </div>
+              <div class="sched-row" data-batch="0">
+                <div class="sched-lbl"><strong>Columns &amp; plinth</strong><small>Day 21 to 34</small></div>
+                <div class="sched-lane"><div class="sched-block" style="--start:17%;--span:13%"></div></div>
+              </div>
+              <div class="sched-row" data-batch="1">
+                <div class="sched-lbl"><strong>Brick walls</strong><small>Day 38 to 46</small></div>
+                <div class="sched-lane"><div class="sched-block" style="--start:31%;--span:9%"></div></div>
+              </div>
+              <div class="sched-row" data-batch="1">
+                <div class="sched-lbl"><strong>Roof slab</strong><small>Day 47 to 67</small></div>
+                <div class="sched-lane"><div class="sched-block" style="--start:40%;--span:18%"></div></div>
+              </div>
+              <div class="sched-row" data-batch="2">
+                <div class="sched-lbl"><strong>Plastering</strong><small>Day 89 to 100</small></div>
+                <div class="sched-lane"><div class="sched-block" style="--start:70%;--span:11%"></div></div>
+              </div>
+              <div class="sched-row" data-batch="3">
+                <div class="sched-lbl"><strong>Tiling</strong><small>Day 101 to 107</small></div>
+                <div class="sched-lane"><div class="sched-block" style="--start:81%;--span:7%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sched-note">Deliveries arrive just before each stage starts.</div>
+        </div>
+      </div>
+
+      <div class="app-footnote">
+        <span>Concept screen · Selayur 1BHK pilot data</span>
+        <span>Standard Turnkey: <b id="bentoTot" style="color:var(--ink)">₹24.0 Lakh</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bento">
+    <div class="b-card span-4 reveal d1">
+      <div class="b-tag"><span>01 · PLAN ONLY</span><b>₹500 – ₹2,000</b></div>
+      <h3>19-Page Project Book</h3>
+      <p>Get CAD drawings, 58-item IS-coded BOQ, and a 127-day schedule before spending on site.</p>
+    </div>
+
+    <div class="b-card span-4 reveal d2">
+      <div class="b-tag"><span>02 · PLAN + SOURCE</span><b>SITE DELIVERY</b></div>
+      <h3>Scheduled Material Supply</h3>
+      <p>Get ISI-marked cement, steel, bricks, and tiles delivered in batches right before each stage.</p>
+    </div>
+
+    <div class="b-card span-4 reveal d3" style="background:linear-gradient(145deg, #f3ecde 0%, #e6dcc8 100%);color:var(--ink);border-color:rgba(200,157,40,.5)">
+      <div>
+        <div class="b-tag" style="color:var(--slate)"><span style="color:var(--ink)">03 · FULL BUILD</span><b style="color:var(--ink)">TURNKEY</b></div>
+        <h3 style="color:var(--ink)">Tested Crews + 10-Yr Cover</h3>
+        <p style="color:#3d3a34">Get Class A/B masons, daily engineer QA logs, and a 10-year structural warranty.</p>
+      </div>
+      <button class="btn sq-btn" id="req3" style="width:100%">Configure Project Book</button>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 03: INTERACTIVE 10-SHEET SPECIFICATION DECK -->
+<section class="levels-sec" id="levels">
+  <div class="levels-head reveal">
+    <div>
+      <div class="sec-eyebrow">03 · What You Get Inside · Selayur 1BHK Reference</div>
+      <h2>Same BIS structure at every tier.</h2>
+      <p class="levels-sub">Flip through the 10 core specification sheets—compare Economy, Standard &amp; Premium finishes.</p>
+    </div>
+    <div class="deck-controls">
+      <button type="button" class="deck-btn" id="deckPrev" aria-label="Previous page">↑</button>
+      <div class="deck-counter" id="deckCounter">01 / 10</div>
+      <button type="button" class="deck-btn" id="deckNext" aria-label="Next page">↓</button>
+    </div>
+  </div>
+
+  <div class="v-deck-shell">
+    <div class="v-pages-stack" id="vPagesStack">
+      <div class="deck-timer-bar"><i id="deckTimerFill"></i></div>
+      <!-- PAGE 01 -->
+      <article class="tier-card sage-page" data-page="0">
+        <div>
+          <div class="tier-top"><span class="tier-badge">01 · Structural Core</span><span class="sec-eyebrow" style="color:var(--ink)">DAYS 01–34</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">RCC &amp; Fe500D Skeleton</div>
+              <div class="tier-meta" style="color:#363d38">Identical structural strength across all 3 tiers</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>M25 Design-Mix Concrete</span><b>IS 456:2000</b></li>
+            <li><span>Fe500D Seismic TMT Steel</span><b>IS 1786</b></li>
+            <li><span>Fresh OPC/PPC 53-Grade Cement</span><b>IS 1489 / 269</b></li>
+            <li><span>Anti-Termite Soil Treatment</span><b>IS 6313</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="24.0" style="width:100%">Get Structural BOQ →</button>
+      </article>
+
+      <!-- PAGE 02 -->
+      <article class="tier-card" data-page="1">
+        <div>
+          <div class="tier-top"><span class="tier-badge">02 · Economy Tier</span><span class="sec-eyebrow">127 DAYS</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">₹21.3 Lakh</div>
+              <div class="tier-meta">Essential BIS-compliant turnkey home</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>Full RCC &amp; Fe500D Structure</span><b>IS 456 / 1786</b></li>
+            <li><span>9" Kiln Bricks &amp; Fresh Cement</span><b>IS 12894</b></li>
+            <li><span>Standard Vitrified Tiles &amp; Fittings</span><b>Included</b></li>
+            <li><span>19-Page Client Project Book</span><b>Included</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="21.3" style="width:100%">Select Economy →</button>
+      </article>
+
+      <!-- PAGE 03 -->
+      <article class="tier-card featured" data-page="2">
+        <div>
+          <div class="tier-top"><span class="tier-badge">03 · Standard Tier</span><span class="sec-eyebrow" style="color:var(--volt)">MOST CHOSEN</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">₹24.0 Lakh</div>
+              <div class="tier-meta">Balanced finishes · Selayur pilot baseline</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>Full RCC &amp; Fe500D Structure</span><b>IS 456 / 1786</b></li>
+            <li><span>Double-Charged Vitrified Tiles</span><b>IS 15622</b></li>
+            <li><span>Branded Electrical &amp; CPVC</span><b>BIS Marked</b></li>
+            <li><span>Class A Tested Masonry Crew</span><b>400 Man-Days</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="24.0" style="width:100%;background:var(--volt);color:#141311;border-color:var(--volt)">Select Standard →</button>
+      </article>
+
+      <!-- PAGE 04 -->
+      <article class="tier-card" data-page="3">
+        <div>
+          <div class="tier-top"><span class="tier-badge">04 · Premium Tier</span><span class="sec-eyebrow">127 DAYS</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">₹29.2 Lakh</div>
+              <div class="tier-meta">Designer slabs, teak joinery &amp; luxury bathware</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>Full RCC &amp; Fe500D Structure</span><b>IS 456 / 1786</b></li>
+            <li><span>Large-Format Designer Flooring</span><b>IS 15622</b></li>
+            <li><span>Seasoned Teak &amp; Acoustic UPVC</span><b>BIS Marked</b></li>
+            <li><span>Dedicated Site Engineer + Logs</span><b>Full Turnkey</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="29.2" style="width:100%">Select Premium →</button>
+      </article>
+
+      <!-- PAGE 05 -->
+      <article class="tier-card brass-page" data-page="4">
+        <div>
+          <div class="tier-top"><span class="tier-badge">05 · Masonry &amp; Roof Slab</span><span class="sec-eyebrow" style="color:var(--ink)">DAYS 38–67</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">9" Brick &amp; M25 Slab</div>
+              <div class="tier-meta" style="color:#4a443b">Plumb-checked walls and 14-day pond-cured roof</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>First-Class Kiln Clay Bricks</span><b>IS 12894</b></li>
+            <li><span>1:6 Cement Mortar &amp; Lintel Bands</span><b>IS 2250</b></li>
+            <li><span>Machine-Vibrated Roof Slab</span><b>IS 456</b></li>
+            <li><span>14-Day Water Pond Curing</span><b>Verified</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="24.0" style="width:100%">View Schedule →</button>
+      </article>
+
+      <!-- PAGE 06 -->
+      <article class="tier-card" data-page="5">
+        <div>
+          <div class="tier-top"><span class="tier-badge">06 · Plumbing &amp; Electrical</span><span class="sec-eyebrow">DAYS 68–88</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">Pressure-Tested MEP</div>
+              <div class="tier-meta">Leak-proof piping and fire-retardant copper wiring</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>CPVC Hot/Cold &amp; UPVC SWR Pipes</span><b>IS 15778</b></li>
+            <li><span>6-Bar Hydro Pressure Test</span><b>24-Hr Hold</b></li>
+            <li><span>FRLS Copper Wires &amp; RCCB</span><b>IS 694</b></li>
+            <li><span>Dedicated Copper Earthing Pit</span><b>IS 3043</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="24.0" style="width:100%">Configure MEP →</button>
+      </article>
+
+      <!-- PAGE 07 -->
+      <article class="tier-card sage-page" data-page="6">
+        <div>
+          <div class="tier-top"><span class="tier-badge">07 · Waterproofing &amp; Tiles</span><span class="sec-eyebrow" style="color:var(--ink)">DAYS 89–107</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">5-Coat Weather Shield</div>
+              <div class="tier-meta" style="color:#363d38">Zero-seepage roof membrane and laser-leveled floors</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>Elastomeric Roof Waterproofing</span><b>Pond Tested</b></li>
+            <li><span>Bath Sunken-Slab Sealant</span><b>5-Yr Cover</b></li>
+            <li><span>Laser-Leveled Vitrified Tiles</span><b>IS 15622</b></li>
+            <li><span>Rainwater Harvesting Pit</span><b>Included</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="24.0" style="width:100%">Explore Finishes →</button>
+      </article>
+
+      <!-- PAGE 08 -->
+      <article class="tier-card brass-page" data-page="7">
+        <div>
+          <div class="tier-top"><span class="tier-badge">08 · Doors &amp; Windows</span><span class="sec-eyebrow" style="color:var(--ink)">DAYS 95–112</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">Teak &amp; UPVC Joinery</div>
+              <div class="tier-meta" style="color:#4a443b">Kiln-seasoned frames with SS304 architectural hardware</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>Seasoned Teak Main Door</span><b>IS 4021</b></li>
+            <li><span>Multi-Chamber UPVC Windows</span><b>5mm Glass</b></li>
+            <li><span>Termite-Proof WPC Bath Frames</span><b>100% Sealed</b></li>
+            <li><span>SS304 Locks &amp; Hinges</span><b>IS 2209</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="24.0" style="width:100%">Inspect Joinery →</button>
+      </article>
+
+      <!-- PAGE 09 -->
+      <article class="tier-card" data-page="8">
+        <div>
+          <div class="tier-top"><span class="tier-badge">09 · Quality &amp; Lab Tests</span><span class="sec-eyebrow">STAGE-GATED</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">42-Point Site Audit</div>
+              <div class="tier-meta">Lab-tested concrete cubes, steel certificates &amp; daily logs</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>7 &amp; 28-Day Concrete Cube Test</span><b>IS 516</b></li>
+            <li><span>Fe500D Steel Mill Certificates</span><b>IS 1786</b></li>
+            <li><span>Plumb &amp; Laser Level Checks</span><b>Every Stage</b></li>
+            <li><span>Daily Photo Progress Report</span><b>Live Feed</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="24.0" style="width:100%">View QA Checklist →</button>
+      </article>
+
+      <!-- PAGE 10 -->
+      <article class="tier-card featured" data-page="9">
+        <div>
+          <div class="tier-top"><span class="tier-badge">10 · Handover &amp; Warranty</span><span class="sec-eyebrow" style="color:var(--volt)">DAY 127</span></div>
+          <div class="tier-head-row">
+            <div>
+              <div class="tier-price">10-Year Structural</div>
+              <div class="tier-meta">Complete owner dossier &amp; 10-year structural warranty</div>
+            </div>
+          </div>
+          <ul>
+            <li><span>Structural RCC Warranty</span><b>10 Years</b></li>
+            <li><span>42-Point Pre-Handover Sign-Off</span><b>Zero Snags</b></li>
+            <li><span>Material Batch Certificates</span><b>Archived</b></li>
+            <li><span>19-Page As-Built Owner Book</span><b>Print + PDF</b></li>
+          </ul>
+        </div>
+        <button class="btn sq-btn" data-open-tier="24.0" style="width:100%;background:var(--volt);color:#141311;border-color:var(--volt)">Request Project Book →</button>
+      </article>
+    </div>
+
+    <div class="v-dots" id="vDots" aria-label="Page indicators"></div>
+  </div>
+</section>
+
+<!-- FINAL CTA & FOOTER -->
+<section class="cta-band">
+  <div class="cta-box reveal">
+    <div>
+      <div class="sec-eyebrow" style="color:#4a443b">MAKE YOUR MOVE · CHENNAI &amp; CHENGALPATTU</div>
+      <h2>Let's build with precision.</h2>
+      <p>Request the 19-page Selayur sample project book or configure your own plot area and finish tier in 30 seconds.</p>
+    </div>
+    <button class="btn sq-btn" id="req4" style="padding:18px 28px;font-size:15.5px">Request a project book →</button>
+  </div>
+
+  <footer class="site-footer">
+    <div>
+      <strong>m y m Projects (OPC) Pvt Ltd</strong>
+      <div>#4222, Arun Excello Narmada, Singaperumal Koil, Chengalpattu, Tamil Nadu 603204</div>
+      <div>GSTIN 33AAVCM1953A1ZK · DPIIT Recognised Startup · make your move</div>
+    </div>
+    <div class="footer-links">
+      <a href="#wrap" data-go="0">Plan</a>
+      <a href="#wrap" data-go="1">Source</a>
+      <a href="#next">Build</a>
+      <a href="#levels">Finish Levels</a>
+      <a href="tel:+919600150012">+91 96001 50012</a>
+      <a href="mailto:infomymofficial@gmail.com">infomymofficial@gmail.com</a>
+    </div>
+  </footer>
+</section>
+
+<!-- Slide-Over Project Book Builder Drawer -->
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div>
+    <div class="drawer-top">
+      <h3>Project Book Builder</h3>
+      <button class="close-btn" id="closeDrawer" aria-label="Close">×</button>
+    </div>
+
+    <div class="field">
+      <label>Project Scale: <span id="areaVal">1.0×</span> (<span id="sqftVal">650</span> sq.ft)</label>
+      <input type="range" id="areaRange" min="1" max="4" step="0.25" value="1">
+    </div>
+
+    <div class="field">
+      <label>Finish Level (Same IS-Coded Structure)</label>
+      <div class="seg" id="tierSeg">
+        <button type="button" data-base="21.3">Economy</button>
+        <button type="button" data-base="24.0" class="on">Standard</button>
+        <button type="button" data-base="29.2">Premium</button>
+      </div>
+    </div>
+
+    <div class="est-box">
+      <div class="mono-sm">ESTIMATED TURNKEY PROJECT BOOK</div>
+      <div class="price" id="estPrice">₹24.0 Lakh</div>
+      <div class="mono-sm">Includes 58-Item BIS BOQ, Drawings, Materials &amp; Tested Crew</div>
+    </div>
+
+    <div class="field">
+      <label>Your Phone or Email</label>
+      <input type="text" id="contactInput" placeholder="+91 96001 50012 or you@domain.com">
+    </div>
+  </div>
+
+  <button class="btn sq-btn" id="submitBook" style="width:100%">Send Sample Project Book</button>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  // =========================================================
+  // 19-PAGE PROJECT BOOK DATA (5 MAIN SHEETS + 14 SUBPAGES)
+  // =========================================================
+  var LAYERS = [
+    {
+      mainIdx: 4, isMain: true,
+      name: "01 · Drawings",
+      sub: "MAIN SHEET · BIS CAD",
+      tag: "IS 456",
+      desc: "Complete architectural floor plans, centerline grids, and structural RCC detailing engineered to Bureau of Indian Standards IS 456:2000.",
+      cls: "holo",
+      body:
+        '<div class="holo-scan"></div>' +
+        '<div class="holo-wrap">' +
+          '<svg class="bp-svg" viewBox="0 0 140 140" fill="none">' +
+            '<rect x="8" y="8" width="124" height="124" stroke="#5ce1e6" stroke-width="0.9" stroke-dasharray="3 2"/>' +
+            '<rect x="16" y="16" width="108" height="108" stroke="#5ce1e6" stroke-width="2.2"/>' +
+            '<rect x="20" y="20" width="100" height="100" stroke="#5ce1e6" stroke-width="1"/>' +
+            '<path d="M20 68h54M74 20v48M74 90h46M74 68v52M46 68v52" stroke="#5ce1e6" stroke-width="1.8"/>' +
+            '<path d="M96 20v26M102 20v26M108 20v26M114 20v26M92 33h28" stroke="#9ef2f5" stroke-width="1"/>' +
+            '<path d="M58 68a14 14 0 0 1 14-14M74 74a13 13 0 0 1 13 13M46 84a12 12 0 0 0-12 12" stroke="#baf7f9" stroke-width="1.1"/>' +
+            '<rect x="24" y="24" width="22" height="9" stroke="#5ce1e6" stroke-width="1"/>' +
+            '<rect x="26" y="42" width="16" height="16" stroke="#5ce1e6" stroke-width="0.9"/>' +
+            '<circle cx="18" cy="18" r="2.5" fill="#5ce1e6"/><circle cx="74" cy="18" r="2.5" fill="#5ce1e6"/><circle cx="122" cy="18" r="2.5" fill="#5ce1e6"/>' +
+            '<circle cx="18" cy="68" r="2.5" fill="#5ce1e6"/><circle cx="74" cy="68" r="2.5" fill="#5ce1e6"/><circle cx="122" cy="68" r="2.5" fill="#5ce1e6"/>' +
+            '<circle cx="18" cy="122" r="2.5" fill="#5ce1e6"/><circle cx="74" cy="122" r="2.5" fill="#5ce1e6"/><circle cx="122" cy="122" r="2.5" fill="#5ce1e6"/>' +
+          '</svg>' +
+          '<div class="holo-elev"><span>58 ITEMS · 19 PAGES</span></div>' +
+        '</div>' +
+        '<div class="holo-meta"><span>SELAYUR 1BHK · BIS</span><span id="holoArea">650 FT&sup2;</span></div>'
+    },
+    {
+      mainIdx: 4, isMain: false,
+      name: "01A · Structural Grid",
+      sub: "SUBPAGE · FOOTING & COLUMN",
+      tag: "IS 456",
+      desc: "Excavation pit coordinates, isolated footing pad dimensions (1.5×1.5m), and C1–C6 column reinforcement schedules.",
+      cls: "boq-card",
+      body:
+        '<div class="boq-sheet">' +
+          '<div class="boq-line"><span>Footing Pad F1 (1.5×1.5m)</span><b>M25 RCC</b></div>' +
+          '<div class="boq-line"><span>Column C1–C6 Ties @ 150c/c</span><b>Fe500D</b></div>' +
+          '<div class="boq-line"><span>Plinth Beam PB1 (230×300)</span><b>IS 456</b></div>' +
+          '<div class="boq-line tot"><span>GRID SHEET · 01A</span><b>VERIFIED</b></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 4, isMain: false,
+      name: "01B · Roof Slab CAD",
+      sub: "SUBPAGE · SHUTTERING PLAN",
+      tag: "IS 456",
+      desc: "125mm monolithic M25 roof slab shuttering layout, two-way crank bar spacing at 130mm c/c, and concealed conduit drops.",
+      cls: "sched-card",
+      body:
+        '<div class="gantt-sheet">' +
+          '<div class="g-row"><div class="g-meta"><span>SLAB THICKNESS · 125MM</span><span>M25</span></div><div class="g-track"><div class="g-bar mint" style="width:100%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>CRANK BAR SPACING · 130MM</span><span>IS 1786</span></div><div class="g-track"><div class="g-bar volt" style="width:85%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>ELECTRICAL CONDUIT DROP</span><span>MAPPED</span></div><div class="g-track"><div class="g-bar" style="width:72%"></div></div></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 4, isMain: false,
+      name: "01C · Elevation & Sections",
+      sub: "SUBPAGE · LEVEL BENCHMARKS",
+      tag: "CAD · 01C",
+      desc: "Cross-sectional floor-to-floor heights, sill & lintel levels (+2.10m), parapet coping details, and rainwater slope gradients.",
+      cls: "boq-card",
+      body:
+        '<div class="boq-sheet">' +
+          '<div class="boq-line"><span>Plinth Finished Floor Level</span><b>+0.60 M</b></div>' +
+          '<div class="boq-line"><span>Lintel &amp; Sunshade Band</span><b>+2.10 M</b></div>' +
+          '<div class="boq-line"><span>Clear Ceiling Height</span><b>+3.05 M</b></div>' +
+          '<div class="boq-line tot"><span>SECTION BENCHMARKS</span><b>LOCKED</b></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 3, isMain: true,
+      name: "02 · Priced BOQ",
+      sub: "MAIN SHEET · 58 ITEMS",
+      tag: "IS CODED",
+      desc: "Transparent 58-item Bill of Quantities where every material rate and labor unit is locked against its governing IS code.",
+      cls: "boq-card",
+      body:
+        '<div class="boq-sheet">' +
+          '<div class="boq-line"><span>M25 RCC · IS 456</span><b id="sBoq1">₹4.85L</b></div>' +
+          '<div class="boq-line"><span>Fe500D · IS 1786</span><b id="sBoq2">₹1.92L</b></div>' +
+          '<div class="boq-line"><span>Bricks · IS 12894</span><b id="sBoq3">₹2.64L</b></div>' +
+          '<div class="boq-line"><span>Tiles &amp; Finishes</span><b id="sBoq4">₹14.59L</b></div>' +
+          '<div class="boq-line tot"><span>STANDARD BOQ</span><b id="sBoqTot">₹24.0L</b></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 3, isMain: false,
+      name: "02A · Civil & Concrete",
+      sub: "SUBPAGE · ITEMS 01–24",
+      tag: "BOQ · A",
+      desc: "Itemized earthwork excavation, anti-termite treatment, PCC bed, M25 structural concrete, and 9-inch kiln brick masonry.",
+      cls: "boq-card",
+      body:
+        '<div class="boq-sheet">' +
+          '<div class="boq-line"><span>Earthwork &amp; PCC 1:4:8</span><b>₹1.12L</b></div>' +
+          '<div class="boq-line"><span>M25 Footing &amp; Columns</span><b>₹3.73L</b></div>' +
+          '<div class="boq-line"><span>9" Clay Brick Superstructure</span><b>₹2.64L</b></div>' +
+          '<div class="boq-line tot"><span>CIVIL SUBTOTAL</span><b>₹7.49L</b></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 3, isMain: false,
+      name: "02B · Finishes & Joinery",
+      sub: "SUBPAGE · ITEMS 25–42",
+      tag: "BOQ · B",
+      desc: "Vitrified floor tiling (IS 15622), seasoned teak main door, acoustic UPVC windows, and weather-shield exterior emulsions.",
+      cls: "sup-card",
+      body:
+        '<div class="sup-grid">' +
+          '<div class="sup-item hi"><small>IS 15622 · TILES</small><strong>₹3.40L</strong><em>440 sq.ft Vitrified</em></div>' +
+          '<div class="sup-item"><small>IS 4021 · DOORS</small><strong>₹2.85L</strong><em>Teak + UPVC</em></div>' +
+          '<div class="sup-item"><small>IS 2250 · PLASTER</small><strong>₹1.88L</strong><em>12mm/18mm Coat</em></div>' +
+          '<div class="sup-item v"><small>PAINT · 7-YR</small><strong>₹1.42L</strong><em>Putty + Emulsion</em></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 3, isMain: false,
+      name: "02C · MEP & Sanitary BOQ",
+      sub: "SUBPAGE · ITEMS 43–58",
+      tag: "BOQ · C",
+      desc: "Concealed CPVC/UPVC plumbing lines, FRLS copper wiring, modular switchgear, RCCB protection, and sanitary fixtures.",
+      cls: "boq-card",
+      body:
+        '<div class="boq-sheet">' +
+          '<div class="boq-line"><span>FRLS Wiring &amp; DB Panel</span><b>₹2.15L</b></div>' +
+          '<div class="boq-line"><span>CPVC &amp; SWR Piping Lines</span><b>₹1.95L</b></div>' +
+          '<div class="boq-line"><span>CP Bathware &amp; Sanitary</span><b>₹0.94L</b></div>' +
+          '<div class="boq-line tot"><span>MEP SUBTOTAL</span><b>₹5.04L</b></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 2, isMain: true,
+      name: "03 · Schedule",
+      sub: "MAIN SHEET · 127 DAYS",
+      tag: "127 DAYS",
+      desc: "Day-by-day critical path schedule from foundation marking on Day 01 to 42-point quality handover on Day 127.",
+      cls: "sched-card",
+      body:
+        '<div class="gantt-sheet">' +
+          '<div class="g-row"><div class="g-meta"><span>D08–17 · FOOTINGS</span><span>DONE</span></div><div class="g-track"><div class="g-bar mint" style="width:100%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>D47–67 · ROOF SLAB</span><span>68%</span></div><div class="g-track"><div class="g-bar volt" style="width:68%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>D89–100 · PLASTERING</span><span>NEXT</span></div><div class="g-track"><div class="g-bar" style="width:45%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>D101–107 · TILING</span><span>LOCKED</span></div><div class="g-track"><div class="g-bar" style="width:28%"></div></div></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 2, isMain: false,
+      name: "03A · Substructure Track",
+      sub: "SUBPAGE · DAYS 01–46",
+      tag: "PHASE 1",
+      desc: "Site excavation, PCC bed, footing steel cage binding, plinth beam casting, and ground-floor 9-inch brick masonry.",
+      cls: "sched-card",
+      body:
+        '<div class="gantt-sheet">' +
+          '<div class="g-row"><div class="g-meta"><span>D01–07 · MARKING &amp; DIG</span><span>100%</span></div><div class="g-track"><div class="g-bar mint" style="width:100%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>D21–34 · PLINTH BEAM</span><span>100%</span></div><div class="g-track"><div class="g-bar mint" style="width:100%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>D38–46 · 9" BRICK WALLS</span><span>90%</span></div><div class="g-track"><div class="g-bar volt" style="width:90%"></div></div></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 2, isMain: false,
+      name: "03B · Roof & Curing Track",
+      sub: "SUBPAGE · DAYS 47–88",
+      tag: "PHASE 2",
+      desc: "Formwork centering, roof slab concreting, 14-day pond curing, electrical wall chasing, and 6-bar hydro plumbing tests.",
+      cls: "boq-card",
+      body:
+        '<div class="boq-sheet">' +
+          '<div class="boq-line"><span>D47–67 · Roof Slab &amp; Curing</span><b>14-Day Pond</b></div>' +
+          '<div class="boq-line"><span>D68–78 · Conduit &amp; Pipe Chase</span><b>IS 694</b></div>' +
+          '<div class="boq-line"><span>D79–88 · 6-Bar Hydro Test</span><b>24-Hr Hold</b></div>' +
+          '<div class="boq-line tot"><span>SUPERSTRUCTURE LOCKED</span><b>DAY 88</b></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 2, isMain: false,
+      name: "03C · Handover Milestone",
+      sub: "SUBPAGE · DAYS 89–127",
+      tag: "PHASE 3",
+      desc: "Internal & external plastering, 5-coat terrace waterproofing, laser-leveled tiling, painting, and final snag sign-off.",
+      cls: "sched-card",
+      body:
+        '<div class="gantt-sheet">' +
+          '<div class="g-row"><div class="g-meta"><span>D89–100 · WALL PLASTERING</span><span>READY</span></div><div class="g-track"><div class="g-bar mint" style="width:80%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>D101–118 · TILE &amp; DOORS</span><span>QUEUED</span></div><div class="g-track"><div class="g-bar volt" style="width:55%"></div></div></div>' +
+          '<div class="g-row"><div class="g-meta"><span>D127 · 42-PT HANDOVER</span><span>FINAL</span></div><div class="g-track"><div class="g-bar" style="width:35%"></div></div></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 1, isMain: true,
+      name: "04 · Supply list",
+      sub: "MAIN SHEET · BIS-MARKED",
+      tag: "DAY 06",
+      desc: "Just-in-time hardware procurement manifest ensuring only ISI-stamped cement, steel, bricks, and tiles arrive on schedule.",
+      cls: "sup-card",
+      body:
+        '<div class="sup-grid">' +
+          '<div class="sup-item hi"><small>IS 1489 · DAY 06</small><strong id="supCem">302 BAGS</strong><em>Cement OPC/PPC</em></div>' +
+          '<div class="sup-item"><small>IS 1786 · DAY 06</small><strong id="supSteel">2,359 KG</strong><em>Fe500D Bars</em></div>' +
+          '<div class="sup-item"><small>IS 12894 · DAY 36</small><strong id="supBlk">13,026 NOS</strong><em>9" Clay Bricks</em></div>' +
+          '<div class="sup-item v"><small>IS 15622 · DAY 99</small><strong id="supTile">471 FT²</strong><em>Vitrified Tiles</em></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 1, isMain: false,
+      name: "04A · Cement & Steel Batch",
+      sub: "SUBPAGE · BATCH 01",
+      tag: "BATCH 01",
+      desc: "302 bags of fresh OPC 53 / PPC cement (IS 269 / 1489) and 2,359 kg of Fe500D seismic TMT bars with mill test certificates.",
+      cls: "sup-card",
+      body:
+        '<div class="sup-grid">' +
+          '<div class="sup-item hi"><small>IS 269 · OPC 53</small><strong>180 BAGS</strong><em>Structural Slab</em></div>' +
+          '<div class="sup-item"><small>IS 1489 · PPC</small><strong>122 BAGS</strong><em>Masonry &amp; Plaster</em></div>' +
+          '<div class="sup-item"><small>IS 1786 · 16MM</small><strong>1,240 KG</strong><em>Column Main Bars</em></div>' +
+          '<div class="sup-item v"><small>IS 1786 · 8/10MM</small><strong>1,119 KG</strong><em>Rings &amp; Slab Mesh</em></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 1, isMain: false,
+      name: "04B · Aggregates & Brick",
+      sub: "SUBPAGE · BATCH 02",
+      tag: "BATCH 02",
+      desc: "Silt-tested M-Sand & P-Sand (IS 383), 20mm graded blue metal aggregate, and 13,026 first-class kiln clay bricks (IS 12894).",
+      cls: "boq-card",
+      body:
+        '<div class="boq-sheet">' +
+          '<div class="boq-line"><span>20mm Blue Metal · IS 383</span><b>680 CFT</b></div>' +
+          '<div class="boq-line"><span>M-Sand &amp; P-Sand · IS 383</span><b>1,140 CFT</b></div>' +
+          '<div class="boq-line"><span>9" Clay Bricks · IS 12894</span><b>13,026 NOS</b></div>' +
+          '<div class="boq-line tot"><span>SILT &amp; CRUSH VERIFIED</span><b>DAY 36</b></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 1, isMain: false,
+      name: "04C · Waterproof & Tile",
+      sub: "SUBPAGE · BATCH 03",
+      tag: "BATCH 03",
+      desc: "5-coat elastomeric terrace waterproofing chemicals, crystalline sunken-slab sealants, and 471 sq.ft vitrified floor slabs.",
+      cls: "sup-card",
+      body:
+        '<div class="sup-grid">' +
+          '<div class="sup-item hi"><small>ROOF SHIELD</small><strong>38 LITRES</strong><em>Elastomeric Coat</em></div>' +
+          '<div class="sup-item"><small>IS 15622 · BODY</small><strong>471 FT²</strong><em>Double-Charged</em></div>' +
+          '<div class="sup-item"><small>EPOXY GROUT</small><strong>18 KG</strong><em>Stain-Free Joints</em></div>' +
+          '<div class="sup-item v"><small>DELIVERY</small><strong>DAY 99</strong><em>Zero Site Wastage</em></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 0, isMain: true,
+      name: "05 · Manpower",
+      sub: "MAIN SHEET · 400 MAN-DAYS",
+      tag: "CLASS A",
+      desc: "Trade-certified masons, bar-benders, and MEP technicians graded Class A/B by MYM quality engineers and booked to your dates.",
+      cls: "crew-card-sheet",
+      body:
+        '<div class="crew-sheet">' +
+          '<div class="crew-card"><div class="crew-left"><div class="av">14</div><div class="crew-info"><strong>MY-014 · Mason</strong><small>Class A · 7 Yrs Exp</small></div></div><span class="crew-badge">A</span></div>' +
+          '<div class="crew-card"><div class="crew-left"><div class="av m">22</div><div class="crew-info"><strong>MY-022 · Bar-Bender</strong><small>Class A · IS 1786</small></div></div><span class="crew-badge">A</span></div>' +
+          '<div class="crew-card"><div class="crew-left"><div class="av">31</div><div class="crew-info"><strong>MY-031 · MEP &amp; Tile</strong><small>Tested Quality Crew</small></div></div><span class="crew-badge">B</span></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 0, isMain: false,
+      name: "05A · Structural Crew",
+      sub: "SUBPAGE · RCC & MASONRY",
+      tag: "CREW · A",
+      desc: "Dedicated steel-plate shuttering carpenters, needle-vibrator concreting specialists, and laser-plumb bricklaying teams.",
+      cls: "crew-card-sheet",
+      body:
+        '<div class="crew-sheet">' +
+          '<div class="crew-card"><div class="crew-left"><div class="av">07</div><div class="crew-info"><strong>MY-007 · Shuttering</strong><small>Steel Plate Formwork</small></div></div><span class="crew-badge">A</span></div>' +
+          '<div class="crew-card"><div class="crew-left"><div class="av m">19</div><div class="crew-info"><strong>MY-019 · Concreting</strong><small>Needle Vibrator Team</small></div></div><span class="crew-badge">A</span></div>' +
+          '<div class="crew-card"><div class="crew-left"><div class="av">25</div><div class="crew-info"><strong>MY-025 · Bricklayer</strong><small>Laser Plumb Verified</small></div></div><span class="crew-badge">A</span></div>' +
+        '</div>'
+    },
+    {
+      mainIdx: 0, isMain: false,
+      name: "05B · QA & 10-Yr Warranty",
+      sub: "SUBPAGE · PAGE 19 FINAL",
+      tag: "PAGE 19",
+      desc: "Dedicated site engineer conducting concrete cube crush tests (IS 516), 42-point snag audits, and 10-year structural warranty sign-off.",
+      cls: "crew-card-sheet",
+      body:
+        '<div class="crew-sheet">' +
+          '<div class="crew-card"><div class="crew-left"><div class="av m">02</div><div class="crew-info"><strong>ENG-02 · Site Lead</strong><small>Cube Crush &amp; Slump Log</small></div></div><span class="crew-badge">PE</span></div>' +
+          '<div class="crew-card"><div class="crew-left"><div class="av">42</div><div class="crew-info"><strong>Snag Audit · Day 127</strong><small>Zero-Defect Sign-Off</small></div></div><span class="crew-badge">QA</span></div>' +
+          '<div class="crew-card"><div class="crew-left"><div class="av m">10</div><div class="crew-info"><strong>10-Year Warranty</strong><small>Complete Owner Dossier</small></div></div><span class="crew-badge">19/19</span></div>' +
+        '</div>'
+    }
+  ];
+
+  var RING_SECTORS = [
+    {
+      eyebrow: "01 · PLAN · THE 19-PAGE PROJECT BOOK",
+      title: "Every drawing, bag<br>&amp; rupee locked<br>before you start.",
+      lead: "One complete, BIS-coded project book so you never face hidden contractor markups or mid-build surprises.",
+      points: [
+        ["WHAT IT DOES", "Fixes exact quantities &amp; IS codes for all 58 construction items."],
+        ["WHAT YOU GET", "CAD drawings, 127-day schedule &amp; fixed-rate BOQ in 19 pages."],
+        ["YOUR BENEFIT", "Bank-loan ready &amp; prevents 15–25% budget overrun."]
+      ],
+      cta: "Get Your Project Book →"
+    },
+    {
+      eyebrow: "02 · SOURCE · SCHEDULED MATERIAL E-COMMERCE",
+      title: "ISI-marked materials<br>delivered right before<br>each stage starts.",
+      lead: "Your project book auto-orders cement, steel, bricks, and tiles from verified local shops—only when needed.",
+      points: [
+        ["WHAT IT DOES", "Matches every hardware order directly to your 127-day build timeline."],
+        ["WHAT YOU GET", "100% BIS/ISI-stamped cement, Fe500D steel, bricks &amp; tiles at site."],
+        ["YOUR BENEFIT", "Zero site clutter, zero material theft, and no fake brands."]
+      ],
+      cta: "Explore Supply Preview →"
+    },
+    {
+      eyebrow: "03 · MANPOWER · TESTED &amp; GRADED CREWS",
+      title: "Skill-tested masons<br>&amp; engineers booked<br>for exact dates.",
+      lead: "Stop relying on unverified daily labor. Book trade-certified crews graded by MYM quality engineers.",
+      points: [
+        ["WHAT IT DOES", "Assigns Class A/B masons, bar-benders &amp; MEP teams to your dates."],
+        ["WHAT YOU GET", "400 planned man-days + daily engineer slump, cube &amp; plumb logs."],
+        ["YOUR BENEFIT", "On-time 127-day handover backed by a 10-year structural warranty."]
+      ],
+      cta: "Book Certified Crews →"
+    }
+  ];
+
+  // =========================================================
+  // BUILD 3D ARCHITECTURAL SCENE DOM
+  // =========================================================
+  var scene = $("scene"), st = $("stage"), hero = $("hero"), wrap = $("wrap"), phaseLabel = $("phaseLabel");
+  var nav = $("topNav"), navBtns = nav.querySelectorAll("button.l"), progBar = $("scrollProgress");
+  var arbiterHud = $("arbiterHud"), bookIntroHud = $("bookIntroHud"), loopHud = $("loopHud");
+
+  var h = '<div class="ground-shadow" id="gShadow"></div>';
+  h += '<div class="site-plinth" id="plinth"><div class="planter-strip"></div><div class="plaza-walk"></div><div class="reflect-pool"></div></div>';
+  ["f","b","l","r"].forEach(function(w){ h += '<div class="gw '+w+'"></div>'; });
+  [[1,1],[-1,1],[1,-1],[-1,-1],[0,1],[1,0]].forEach(function(c){ h += '<div class="col" style="--x:'+c[0]+';--y:'+c[1]+'"></div>'; });
+  h += '<div class="spine" id="spine"></div><div class="book-block" id="bookBlock"><i class="bb-back"></i><i class="bb-left"></i><i class="bb-right"></i><i class="bb-front"></i></div>';
+  h += '<div class="ring-track" id="ringTrack"></div>';
+  h += '<div class="ring-pod source-pod" id="podSource" data-ring-jump="1">' +
+         '<i class="pod-back-board"></i><i class="pod-pages-left"></i><i class="pod-pages-right"></i><i class="pod-pages-front"></i>' +
+         '<div class="pod-head"><span>02 · SOURCE</span><em>BIS ONLY</em></div>' +
+         '<div class="pod-title">Material<br>E-Commerce</div>' +
+         '<div class="pod-list">' +
+           '<div class="pod-row"><span>Cement · IS 1489</span><b>302 BAGS</b></div>' +
+           '<div class="pod-row"><span>Fe500D · IS 1786</span><b>2,359 KG</b></div>' +
+           '<div class="pod-row"><span>Bricks · IS 12894</span><b>DAY 36</b></div>' +
+         '</div>' +
+       '</div>';
+  h += '<div class="ring-pod manpower-pod" id="podManpower" data-ring-jump="2">' +
+         '<i class="pod-back-board"></i><i class="pod-pages-left"></i><i class="pod-pages-right"></i><i class="pod-pages-front"></i>' +
+         '<div class="pod-head"><span>03 · MANPOWER</span><em>TESTED</em></div>' +
+         '<div class="pod-title">Certified<br>Work Crews</div>' +
+         '<div class="pod-list">' +
+           '<div class="pod-row"><span>MY-014 · Mason (7 Yrs)</span><b>CLASS A</b></div>' +
+           '<div class="pod-row"><span>MY-022 · Bar-Bender</span><b>IS 1786</b></div>' +
+           '<div class="pod-row"><span>Site Roster Planned</span><b>400 DAYS</b></div>' +
+         '</div>' +
+       '</div>';
+  h += '<div class="lay roof" style="--k:5"><div class="corten-band"><i class="cb-f"></i><i class="cb-r"></i><i class="cb-l"></i><i class="cb-top"></i></div><div class="cover-badge"><strong>MYM<br>BOOK</strong><span>19-PAGE<br>BIS SPEC</span></div><div class="rf"><div class="roof-mark"><span>MYM · LVL 05</span></div></div></div>';
+
+  LAYERS.forEach(function(item, i){
+    var band = item.isMain ? '<div class="corten-band"><i class="cb-f"></i><i class="cb-r"></i><i class="cb-l"></i><i class="cb-top"></i></div>' : "";
+    h += '<div class="lay sheet '+item.cls+'" data-idx="'+i+'">'+band+'<div class="sheet-body"><i class="tg"><span>'+item.name+'</span><em>'+item.tag+'</em></i>'+item.body+'</div></div>';
+  });
+  scene.innerHTML = h;
+
+  var lays = scene.querySelectorAll(".lay");
+  var sheets = scene.querySelectorAll(".sheet");
+  var spine = $("spine"), bookBlock = $("bookBlock"), gShadow = $("gShadow"), plinth = $("plinth");
+  var ringTrack = $("ringTrack"), podSource = $("podSource"), podManpower = $("podManpower");
+
+  var dh = "";
+  for(var dIdx = 0; dIdx < LAYERS.length; dIdx++) dh += "<i></i>";
+  $("dots").innerHTML = dh;
+  var dots = $("dots").children;
+
+  // Sheet hover & click inspection
+  var hoveredIdx = -1, inspectedIdx = -1;
+  var numLayers = LAYERS.length;
+
+  function syncSheetFocus(){
+    var target = inspectedIdx !== -1 ? inspectedIdx : hoveredIdx;
+    for(var j = 0; j < numLayers; j++){
+      var match = (target === j);
+      var dim = (target !== -1 && !match);
+      sheets[j].classList.toggle("active", match);
+      sheets[j].classList.toggle("inspected", inspectedIdx === j);
+      sheets[j].classList.toggle("dimmed", dim);
+    }
+  }
+  for(var idx = 0; idx < numLayers; idx++){
+    (function(k){
+      sheets[k].addEventListener("mouseenter", function(){ hoveredIdx = k; syncSheetFocus(); });
+      sheets[k].addEventListener("mouseleave", function(){ hoveredIdx = -1; syncSheetFocus(); });
+      sheets[k].addEventListener("click", function(){
+        inspectedIdx = (inspectedIdx === k) ? -1 : k;
+        syncSheetFocus();
+        if(!raf) raf = requestAnimationFrame(tick);
+      });
+    })(idx);
+  }
+
+  // Interactive click on Arbiter pills or 3D satellite pods to jump smoothly to that sector in the second arbiter
+  document.addEventListener("click", function(e){
+    var jumpEl = e.target.closest("[data-ring-jump]");
+    if(!jumpEl) return;
+    var sec = +jumpEl.dataset.ringJump;
+    var m = wrap.offsetHeight - vh;
+    var targetP = sec === 0 ? 0.20 : (sec === 1 ? 0.83 : 0.96);
+    scrollTo({ top: Math.round(m * targetP), behavior: reduce ? "auto" : "smooth" });
+  });
+
+  // Subtle pointer parallax
+  var mouseX = 0, mouseY = 0, curMX = 0, curMY = 0;
+  window.addEventListener("mousemove", function(e){
+    if(reduce || window.innerWidth < 760) return;
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  var sW = 280, vh = 800, mob = false;
+  function measure(){
+    mob = window.innerWidth < 760;
+    sW = lays[1].offsetWidth || 260;
+    vh = window.innerHeight || 800;
+  }
+  measure();
+
+  function ss(x){ x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }
+  function springSnap(x){
+    x = Math.min(1, Math.max(0, x));
+    if(x < 0.85) return ss(x / 0.85);
+    var t = (x - 0.85) / 0.15;
+    return 1 + Math.sin(t * Math.PI) * 0.045;
+  }
+  function dwellStepRange(t, maxStep){
+    t = Math.min(maxStep, Math.max(0, t));
+    var seg = Math.floor(t);
+    var f = t - seg;
+    return seg + ss((f - 0.16) / 0.68);
+  }
+
+  // Helper to apply clean fade/slide state to any left editorial panel
+  function setPanelState(el, vis, yOffsetPx, interactiveThreshold){
+    el.style.opacity = vis.toFixed(3);
+    el.style.visibility = vis < 0.005 ? "hidden" : "visible";
+    el.style.transform = "translate3d(0, calc(-50% + " + ((1 - vis) * yOffsetPx).toFixed(1) + "px), 0)";
+    el.classList.toggle("interactive", vis > (interactiveThreshold || 0.4));
+  }
+
+  var cur = 0, tgt = 0, raf = 0, loopScroll = 0;
+  var lastSectorKey = "", lastLoopPageKey = "";
+
+  function apply(p, loopPos){
+    loopPos = loopPos || 0;
+    p = Math.min(1, Math.max(0, p));
+
+    // =========================================================
+    // UNIFIED 5-PHASE CHOREOGRAPHY (ZERO OVERLAP, ZERO GAPS)
+    // 0.00 -> 0.13 : Building compresses into Bound Book
+    // 0.13 -> 0.26 : First Arbiter Ring (STATIONARY: Plan front, Source & Manpower visible)
+    // 0.26 -> 0.63 : Arbiter clears -> Book Enlarges & Opens -> 19 Pages Spread -> Infinite Loop
+    // 0.63 -> 0.70 : 19 Pages shrink & re-pack back into Bound Book
+    // 0.70 -> 1.00 : Second Arbiter Ring rotates Plan -> Source -> Manpower -> Next Section
+    // =========================================================
+    var compress = springSnap(p / 0.13);
+    var compressLinear = ss(p / 0.13);
+
+    var ring1Vis = ss((p - 0.12) / 0.04) * (1 - ss((p - 0.23) / 0.04));
+    var ring2Vis = ss((p - 0.69) / 0.05);
+    var ringVis = Math.max(ring1Vis, ring2Vis);
+
+    var isSecondRing = p >= 0.66;
+    var ringT = isSecondRing ? dwellStepRange(((p - 0.72) / 0.25) * 2, 2) : 0;
+    var activeSector = Math.min(2, Math.max(0, Math.round(ringT)));
+
+    var openCover = ss((p - 0.26) / 0.06);
+    var closeCover = 1 - ss((p - 0.64) / 0.06);
+    var coverSwing = openCover * closeCover;
+
+    var openPages = ss((p - 0.31) / 0.10);
+    var closePages = 1 - ss((p - 0.57) / 0.07);
+    var explode = openPages * closePages;
+
+    var bookEnlarge = ss((p - 0.25) / 0.08) * (1 - ss((p - 0.65) / 0.06));
+
+    var centerIndex = ((Math.round(loopPos) % numLayers) + numLayers) % numLayers;
+
+    // 1. Bottom HUD Phase Ticker
+    if(p < 0.12) phaseLabel.textContent = "00 · ELEVATION (5 LVL)";
+    else if(ring1Vis > 0.25) phaseLabel.textContent = "01 · ARBITER · 01 PLAN";
+    else if(ring2Vis > 0.25) phaseLabel.textContent = "03 · ARBITER · " + (activeSector === 0 ? "01 PLAN" : activeSector === 1 ? "02 SOURCE" : "03 MANPOWER");
+    else if(explode < 0.70) phaseLabel.textContent = p > 0.58 ? "02 · SHRINK TO BOOK" : "02 · SPREAD (" + Math.round(explode * 100) + "%)";
+    else phaseLabel.textContent = "02 · INFINITE LOOP (" + String(centerIndex + 1).padStart(2, "0") + "/19)";
+
+    // 2. Left Editorial Panels (Mutually Exclusive Visibility Windows)
+    var heroVis = 1 - ss(p / 0.11);
+    setPanelState(hero, heroVis, -40, 0.3);
+
+    setPanelState(arbiterHud, ringVis, 20, 0.4);
+    if(ringVis > 0.02){
+      var sectorKey = (isSecondRing ? "R2-" : "R1-") + activeSector;
+      if(lastSectorKey !== sectorKey){
+        lastSectorKey = sectorKey;
+        var secData = RING_SECTORS[activeSector];
+        $("rPill0").classList.toggle("on", activeSector === 0);
+        $("rPill1").classList.toggle("on", activeSector === 1);
+        $("rPill2").classList.toggle("on", activeSector === 2);
+        $("ringEyebrow").textContent = secData.eyebrow;
+        $("ringTitle").innerHTML = secData.title;
+        $("ringLead").textContent = secData.lead;
+        var pts = "";
+        for(var ptIdx = 0; ptIdx < secData.points.length; ptIdx++){
+          pts += "<li><b>" + secData.points[ptIdx][0] + "</b><span>" + secData.points[ptIdx][1] + "</span></li>";
+        }
+        $("ringPoints").innerHTML = pts;
+        $("reqBind").textContent = secData.cta;
+        $("ringNote").textContent = isSecondRing
+          ? (activeSector === 2 ? "Continue scrolling for Supply E-Commerce ↓" : "Scrolling advances to next section in arbiter ↓")
+          : "Scroll down to enlarge book & open 19-page loop ↓";
+      }
+    }
+
+    // Deep Book Chapter Breakdown ONLY appears during the initial book-opening window (p: 0.24 -> 0.41),
+    // and stays strictly 0 when closing back into the second arbiter ring (p > 0.45)!
+    var bookIntroVis = ss((p - 0.24) / 0.04) * (1 - ss((p - 0.36) / 0.05));
+    setPanelState(bookIntroHud, bookIntroVis, 20, 0.4);
+
+    // Live 19-Page Infinite Loop Readout appears cleanly after bookIntroHud exits (p: 0.38 -> 0.43)
+    // and exits cleanly before the second arbiter ring enters (p: 0.62 -> 0.67)
+    var loopHudVis = ss((p - 0.38) / 0.05) * (1 - ss((p - 0.62) / 0.05));
+    setPanelState(loopHud, loopHudVis, 20, 0.99);
+    if(loopHudVis > 0.02){
+      var pageKey = String(centerIndex + 1).padStart(2, "0") + " / " + String(numLayers).padStart(2, "0");
+      if(lastLoopPageKey !== pageKey){
+        lastLoopPageKey = pageKey;
+        var meta = LAYERS[centerIndex];
+        $("loopType").textContent = "PAGE " + pageKey + " · " + (meta.isMain ? "MAIN DIAGRAM" : "DETAIL SUB-SHEET");
+        $("loopTitle").textContent = meta.name;
+        $("loopTitle").classList.toggle("holo-tone", meta.cls === "holo");
+        $("loopDesc").textContent = meta.desc;
+        $("loopSub").textContent = meta.sub;
+        $("loopTag").textContent = meta.tag;
+        $("loopMetaBar").classList.toggle("holo-tone", meta.cls === "holo");
+      }
+    }
+
+    // 3. 3D Scene Camera & Transform (Monumental Isometric Elevation matched to Screenshot)
+    var G = sW * 0.38, Hb = 5 * G;
+    var S0 = Math.min(1.52, (mob ? 0.56 : 1.36) * vh / (1.87 * sW));
+
+    var camX = 66 * (1 - compressLinear) + 56 * compressLinear * (1 - explode) + 58 * explode;
+    var camZ = -42 * (1 - compressLinear) + (-32) * compressLinear * (1 - explode) + (-34) * explode;
+    var tiltLock = 1 - compressLinear;
+    var tiltX = -curMY * 2.5 * tiltLock;
+    var tiltZ = curMX * 3.2 * tiltLock;
+
+    scene.style.setProperty("--cam-x", camX.toFixed(2) + "deg");
+    scene.style.setProperty("--cam-z", camZ.toFixed(2) + "deg");
+    scene.style.setProperty("--tilt-x", tiltX.toFixed(2) + "deg");
+    scene.style.setProperty("--tilt-z", tiltZ.toFixed(2) + "deg");
+
+    var ringScaleMod = 1 - 0.14 * ringVis;
+    var enlargeScaleMod = 1 + 0.10 * bookEnlarge;
+    var finalSceneScale = S0 * (1 - 0.32 * compressLinear + 0.04 * coverSwing - (mob ? 0.08 : 0.05) * explode) * ringScaleMod * enlargeScaleMod;
+    scene.style.setProperty("--scene-scale", finalSceneScale.toFixed(4));
+
+    var shiftX = (1 - compressLinear) * (mob ? 0 : 18) + compressLinear * (mob ? -10 : -46) * (1 - explode) - ringVis * (mob ? 8 : 56) + coverSwing * (mob ? 12 : 34) - explode * (mob ? 8 : 16);
+    var shiftY = (1 - compressLinear) * (((mob ? 0.72 : 0.44) - (mob ? 0.64 : 0.56)) * vh + 0.433 * Hb * S0);
+    scene.style.setProperty("--move-x", shiftX.toFixed(1) + "px");
+    scene.style.setProperty("--move-y", shiftY.toFixed(1) + "px");
+
+    var bandAlpha = Math.max(0, 1 - compressLinear * 1.45);
+    scene.style.setProperty("--roof-o", Math.max(0, 1 - compressLinear * 1.4).toFixed(3));
+    st.style.setProperty("--band-o", bandAlpha.toFixed(3));
+    st.style.setProperty("--band-vis", bandAlpha < 0.01 ? "hidden" : "visible");
+    st.style.setProperty("--G", G.toFixed(1) + "px");
+
+    plinth.style.opacity = Math.max(0, 1 - compressLinear * 1.25).toFixed(3);
+    plinth.style.transform = "translateZ(-16px) scale(" + (1 - 0.18 * compressLinear).toFixed(3) + ")";
+    gShadow.style.opacity = Math.max(0, 0.85 - 0.45 * explode - 0.35 * ringVis).toFixed(3);
+    gShadow.style.transform = "translateZ(-28px) scale(" + (1 - 0.22 * compressLinear + 0.12 * explode).toFixed(3) + ")";
+
+    // 4. 3-Sector Orbital Ring ("Arbiter")
+    var ringRadius = sW * 0.86 * ringVis;
+    var alphaFront = 2.18;
+    var thetaOrbit = ringT * (Math.PI * 2 / 3);
+
+    function ringCoords(sectorIdx){
+      var ang = alphaFront + sectorIdx * (Math.PI * 2 / 3) - thetaOrbit;
+      var rx = Math.cos(ang) * ringRadius;
+      var ry = Math.sin(ang) * ringRadius;
+      var frontness = Math.cos(ang - alphaFront);
+      var rz = frontness * (sW * 0.14) * ringVis;
+      var rscale = 1 - ((1 - frontness) * 0.5) * 0.24 * ringVis;
+      return { rx: rx, ry: ry, rz: rz, frontness: frontness, rscale: rscale };
+    }
+
+    var bookOrbit = ringCoords(0);
+    var srcOrbit = ringCoords(1);
+    var manOrbit = ringCoords(2);
+
+    function baseZ(r){ return r * G * (1 - compress) + (r - 2.5) * 5.5 * compressLinear; }
+
+    var bookX = bookOrbit.rx;
+    var bookY = bookOrbit.ry;
+    var bookZOff = bookOrbit.rz + (ringVis * 12);
+    var bookScale = bookOrbit.rscale * (1 + 0.14 * bookEnlarge);
+
+    ringTrack.style.opacity = (ringVis * 0.85).toFixed(3);
+    ringTrack.style.transform = "translateZ(" + baseZ(0).toFixed(1) + "px) scale(" + (0.72 + 0.28 * ringVis).toFixed(3) + ")";
+
+    // Position the other two sections FLAT on the exact same horizontal book plane
+    function positionPod(podEl, orb){
+      var alpha = ringVis * (0.76 + 0.24 * ((orb.frontness + 1) * 0.5));
+      var flatZ = baseZ(2.6) + orb.rz;
+      podEl.style.opacity = alpha.toFixed(3);
+      podEl.style.visibility = alpha < 0.01 ? "hidden" : "visible";
+      podEl.style.pointerEvents = ringVis > 0.45 ? "auto" : "none";
+      podEl.style.transform =
+        "translate3d(" + orb.rx.toFixed(1) + "px, " + orb.ry.toFixed(1) + "px, " + flatZ.toFixed(1) + "px) " +
+        "scale(" + orb.rscale.toFixed(3) + ")";
+      podEl.classList.toggle("is-front", ringVis > 0.5 && orb.frontness > 0.65);
+    }
+    positionPod(podSource, srcOrbit);
+    positionPod(podManpower, manOrbit);
+
+    // 5. Building Slabs -> Bound Book -> 19-Page Infinite Loop -> Clean Shrink & Cover Close
+    var bookFlatZ = baseZ(5) * (1 - compressLinear) + (baseZ(2.6) + bookZOff) * compressLinear;
+    var isClosedBook = compressLinear > 0.65 && explode < 0.35;
+
+    // When closed (`coverSwing < 0.01`), use `center center` origin so MYM BOOK matches podSource & podManpower 1:1 with zero distortion.
+    // When swinging open (`coverSwing >= 0.01`), hinge cleanly along the left spine (`left center`).
+    lays[0].style.transformOrigin = coverSwing > 0.01 ? "left center" : "center center";
+    var coverZ = bookFlatZ + (coverSwing * 3);
+    var coverTurn = -165 * coverSwing;
+    lays[0].style.transform =
+      "translate3d(" + bookX.toFixed(1) + "px, " + bookY.toFixed(1) + "px, " + coverZ.toFixed(2) + "px) " +
+      "rotateY(" + coverTurn.toFixed(2) + "deg) scale(" + bookScale.toFixed(3) + ")";
+    var coverOpenFade = 1 - ss((explode - 0.30) / 0.30);
+    lays[0].style.opacity = coverOpenFade.toFixed(3);
+    lays[0].style.visibility = coverOpenFade < 0.005 ? "hidden" : "visible";
+    lays[0].classList.toggle("is-book", isClosedBook);
+
+    // Solid 3D page-block core seated directly underneath `lays[0]` at the exact same `bookFlatZ` & `center center` origin
+    var closedBookCore = ss((compressLinear - 0.72) / 0.28) * (1 - ss(explode / 0.14));
+    if(bookBlock){
+      bookBlock.style.transform =
+        "translate3d(" + bookX.toFixed(1) + "px, " + bookY.toFixed(1) + "px, " + bookFlatZ.toFixed(2) + "px) scale(" + bookScale.toFixed(3) + ")";
+      bookBlock.style.opacity = closedBookCore.toFixed(3);
+      bookBlock.style.visibility = closedBookCore < 0.005 ? "hidden" : "visible";
+    }
+
+    // Clear any sheet hover/inspection state once the book closes back up
+    if(explode < 0.12 && (inspectedIdx !== -1 || hoveredIdx !== -1)){
+      inspectedIdx = -1;
+      hoveredIdx = -1;
+      syncSheetFocus();
+    }
+
+    var pitch = sW * 0.205;
+    var halfSlot = Math.floor(numLayers * 0.5);
+    var sheetProg = ss((p - 0.27) / 0.12) * (1 - ss((p - 0.64) / 0.05));
+    // Fade interior sheets out completely when the bound book is closed (`closedBookCore -> 1`)
+    var interiorSheetMask = 1 - closedBookCore;
+
+    for(var j = 0; j < numLayers; j++){
+      var item = LAYERS[j];
+      var el = sheets[j];
+      var homeZ = baseZ(item.mainIdx) + bookZOff;
+
+      var rawRel = j - loopPos;
+      var wrappedRel = ((((rawRel + halfSlot) % numLayers) + numLayers) % numLayers) - halfSlot;
+      var u = (wrappedRel + halfSlot) / numLayers;
+
+      var topOut = ss((0.15 - u) / 0.15);
+      var botIn = ss((1.0 - u) / 0.15);
+
+      var loopZ = -wrappedRel * pitch + topOut * (pitch * 0.65) - (1 - botIn) * (pitch * 0.65);
+      var z = homeZ * (1 - explode) + loopZ * explode;
+
+      var isInspected = (inspectedIdx === j);
+      var isHovered = (hoveredIdx === j);
+      var inspectZ = (isInspected ? 18 : (isHovered ? 10 : 0)) * explode;
+
+      var totalTilt = (-12 * Math.sin(explode * Math.PI) * (1 - u * 0.7)) + (topOut * 11 * explode) - ((1 - botIn) * 10 * explode);
+      var wrapAlpha = (1 - topOut) * botIn;
+      var pageOpacity = item.isMain
+        ? (((1 - explode) * interiorSheetMask) + explode * wrapAlpha)
+        : (explode * wrapAlpha);
+
+      var curBookX = bookX * (1 - explode);
+      var curBookY = bookY * (1 - explode);
+      var curBookScale = bookScale * (1 - explode) + (1 + 0.10 * bookEnlarge) * explode;
+
+      el.style.transform =
+        "translate3d(" + curBookX.toFixed(1) + "px, " + curBookY.toFixed(1) + "px, " + (z + inspectZ).toFixed(2) + "px) " +
+        "rotateY(" + totalTilt.toFixed(2) + "deg) scale(" + curBookScale.toFixed(3) + ")";
+      el.style.setProperty("--sheet-prog", sheetProg.toFixed(3));
+      el.style.opacity = pageOpacity.toFixed(3);
+      el.style.visibility = pageOpacity < 0.005 ? "hidden" : "visible";
+      el.style.pointerEvents = (explode > 0.45 && wrapAlpha > 0.42) ? "auto" : "none";
+
+      if(j === 0){
+        var holoRise = ss((explode - 0.55) / 0.25) * ((isHovered || isInspected) ? 1.35 : 1);
+        el.style.setProperty("--holo-rise", holoRise.toFixed(3));
+      }
+    }
+
+    spine.style.transform =
+      "translate3d(" + bookX.toFixed(1) + "px, " + bookY.toFixed(1) + "px, " + (baseZ(0) + bookZOff).toFixed(2) + "px) rotateY(-90deg)";
+    spine.style.width = Math.max(2, baseZ(5) - baseZ(0)).toFixed(2) + "px";
+    spine.style.opacity = (compressLinear * compressLinear * (1 - explode) * (1 - closedBookCore)).toFixed(3);
+
+    st.style.setProperty("--column-height", Math.max(8, baseZ(5) - baseZ(0)).toFixed(1) + "px");
+    st.style.setProperty("--column-opacity", (1 - compressLinear).toFixed(3));
+
+    for(var k = 0; k < numLayers; k++){
+      sheets[k].classList.toggle("center-focus", explode >= 0.70 && k === centerIndex);
+      dots[k].className = (explode >= 0.70 && k === centerIndex) ? "on" : (explode < 0.70 && k < 5 && p >= k * 0.12) ? "on" : "";
+    }
+  }
+
+  var lastTs = 0;
+  function tick(ts){
+    ts = ts || performance.now();
+    var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+
+    cur += (tgt - cur) * (reduce ? 1 : 0.14);
+    curMX += (mouseX - curMX) * 0.08;
+    curMY += (mouseY - curMY) * 0.08;
+
+    var curExplode = ss((cur - 0.31) / 0.10) * (1 - ss((cur - 0.57) / 0.07));
+    var closingOrClosed = (cur >= 0.56) || (tgt >= 0.56);
+
+    if(closingOrClosed || curExplode < 0.35){
+      var nearestCycle = Math.round(loopScroll / numLayers) * numLayers;
+      loopScroll += (nearestCycle - loopScroll) * 0.28;
+      if(Math.abs(nearestCycle - loopScroll) < 0.003) loopScroll = 0;
+    }
+
+    var stageVisible = wrap.getBoundingClientRect().bottom > 0 && wrap.getBoundingClientRect().top < vh;
+    var seventyOut = ss((curExplode - 0.70) / 0.14);
+    var loopRunning = !reduce && !closingOrClosed && seventyOut > 0.001 && stageVisible;
+
+    if(loopRunning && hoveredIdx === -1 && inspectedIdx === -1){
+      loopScroll += dt * 0.85 * seventyOut;
+    }
+
+    apply(cur, loopScroll);
+    var stillAligning = curExplode < 0.15 && Math.abs(loopScroll) > 0.002;
+    if(loopRunning || stillAligning || Math.abs(tgt - cur) > 0.0005 || Math.abs(mouseX - curMX) > 0.002 || Math.abs(mouseY - curMY) > 0.002){
+      raf = requestAnimationFrame(tick);
+    } else {
+      cur = tgt;
+      apply(cur, loopScroll);
+      lastTs = 0;
+      raf = 0;
+    }
+  }
+
+  function updateGlobalChrome(){
+    var docH = document.documentElement.scrollHeight - vh;
+    var scrollY = window.scrollY || window.pageYOffset;
+    if(docH > 0) progBar.style.transform = "scaleX(" + Math.min(1, Math.max(0, scrollY / docH)).toFixed(4) + ")";
+
+    var nextTop = $("next").offsetTop - 60;
+    var levelsTop = $("levels").offsetTop - 60;
+    var inDarkSection = (scrollY >= nextTop && scrollY < levelsTop) || (scrollY >= levelsTop + $("levels").offsetHeight - 60);
+    nav.classList.toggle("dark", inDarkSection);
+
+    var activeNav = scrollY < nextTop ? ((tgt >= 0.78 && tgt < 0.89) ? 1 : (tgt >= 0.89 ? 2 : 0)) : (scrollY < levelsTop ? 1 : 2);
+    for(var i = 0; i < navBtns.length; i++){
+      navBtns[i].classList.toggle("on", i === activeNav);
+    }
+  }
+
+  function onScroll(){
+    var m = wrap.offsetHeight - vh;
+    tgt = m > 0 ? Math.min(1, Math.max(0, -wrap.getBoundingClientRect().top / m)) : 0;
+    updateGlobalChrome();
+    if(!raf) raf = requestAnimationFrame(tick);
+  }
+
+  // =========================================================
+  // SECTION 03: INTERACTIVE 10-SHEET VERTICAL SPECIFICATION DECK
+  // =========================================================
+  var vCards = document.querySelectorAll("#vPagesStack .tier-card");
+  var vDotsWrap = $("vDots");
+  var deckCounter = $("deckCounter");
+  var deckTimerFill = $("deckTimerFill");
+  var deckIdx = 0;
+  var totalDeck = vCards.length;
+
+  for(var d = 0; d < totalDeck; d++){
+    var dotBtn = document.createElement("button");
+    dotBtn.type = "button";
+    dotBtn.setAttribute("aria-label", "Go to page " + (d + 1));
+    (function(targetIdx){
+      dotBtn.addEventListener("click", function(){ setDeckPage(targetIdx); resetDeckTimer(); });
+    })(d);
+    vDotsWrap.appendChild(dotBtn);
+  }
+  var vDotBtns = vDotsWrap.querySelectorAll("button");
+
+  function renderDeck(){
+    deckCounter.textContent = String(deckIdx + 1).padStart(2, "0") + " / " + String(totalDeck).padStart(2, "0");
+    for(var i = 0; i < totalDeck; i++){
+      var card = vCards[i];
+      var rel = (i - deckIdx + totalDeck) % totalDeck;
+      card.classList.toggle("is-active", rel === 0);
+      vDotBtns[i].classList.toggle("on", i === deckIdx);
+
+      if(rel === 0){
+        card.style.opacity = "1";
+        card.style.zIndex = "20";
+        card.style.pointerEvents = "auto";
+        card.style.transform = "translate3d(0, 0px, 0px) scale(1)";
+      } else if(rel <= 3){
+        var yOff = -rel * 15;
+        var sc = 1 - rel * 0.036;
+        card.style.opacity = (1 - rel * 0.22).toFixed(2);
+        card.style.zIndex = String(20 - rel);
+        card.style.pointerEvents = "auto";
+        card.style.transform = "translate3d(0, " + yOff + "px, 0px) scale(" + sc.toFixed(3) + ")";
+      } else if(rel === 4){
+        card.style.opacity = "0";
+        card.style.zIndex = "15";
+        card.style.pointerEvents = "none";
+        card.style.transform = "translate3d(0, -60px, 0px) scale(0.856)";
+      } else if(rel === totalDeck - 1){
+        card.style.opacity = "0";
+        card.style.zIndex = "25";
+        card.style.pointerEvents = "none";
+        card.style.transform = "translate3d(0, 58px, 0px) scale(1.022)";
+      } else {
+        card.style.opacity = "0";
+        card.style.zIndex = "1";
+        card.style.pointerEvents = "none";
+        card.style.transform = "translate3d(0, -60px, 0px) scale(0.856)";
+      }
+    }
+  }
+
+  function setDeckPage(nextIdx){
+    deckIdx = (nextIdx + totalDeck) % totalDeck;
+    renderDeck();
+  }
+
+  vCards.forEach(function(card, idx){
+    card.addEventListener("click", function(e){
+      if(e.target.closest("button")) return;
+      if(idx !== deckIdx){ setDeckPage(idx); resetDeckTimer(); }
+    });
+  });
+
+  $("deckPrev").addEventListener("click", function(){ setDeckPage(deckIdx - 1); resetDeckTimer(); });
+  $("deckNext").addEventListener("click", function(){ setDeckPage(deckIdx + 1); resetDeckTimer(); });
+
+  var touchStartY = 0;
+  $("vPagesStack").addEventListener("touchstart", function(e){ touchStartY = e.touches[0].clientY; }, { passive: true });
+  $("vPagesStack").addEventListener("touchend", function(e){
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    if(Math.abs(dy) > 36){ setDeckPage(dy < 0 ? deckIdx + 1 : deckIdx - 1); resetDeckTimer(); }
+  }, { passive: true });
+
+  var deckHovered = false, deckElapsed = 0, deckIntervalMs = 3800, deckLastTick = 0;
+  $("vPagesStack").addEventListener("mouseenter", function(){ deckHovered = true; });
+  $("vPagesStack").addEventListener("mouseleave", function(){ deckHovered = false; deckLastTick = performance.now(); });
+
+  function stepDeckClock(now){
+    if(!deckLastTick) deckLastTick = now;
+    var dt = now - deckLastTick;
+    deckLastTick = now;
+
+    var secVisible = $("levels").getBoundingClientRect().bottom > 0 && $("levels").getBoundingClientRect().top < vh;
+    if(!reduce && !deckHovered && !drawer.classList.contains("open") && !document.hidden && secVisible){
+      deckElapsed += dt;
+      if(deckElapsed >= deckIntervalMs){ deckElapsed = 0; setDeckPage(deckIdx + 1); }
+    }
+    if(deckTimerFill) deckTimerFill.style.transform = "scaleX(" + Math.min(1, deckElapsed / deckIntervalMs).toFixed(4) + ")";
+    requestAnimationFrame(stepDeckClock);
+  }
+  function resetDeckTimer(){
+    deckElapsed = 0;
+    deckLastTick = performance.now();
+    if(deckTimerFill) deckTimerFill.style.transform = "scaleX(0)";
+  }
+
+  var wheelLock = 0;
+  $("vPagesStack").addEventListener("wheel", function(e){
+    if(Math.abs(e.deltaY) < 18) return;
+    var now = Date.now();
+    if(now - wheelLock < 420) return;
+    wheelLock = now;
+    e.preventDefault();
+    setDeckPage(e.deltaY > 0 ? deckIdx + 1 : deckIdx - 1);
+    resetDeckTimer();
+  }, { passive: false });
+
+  renderDeck();
+  if(!reduce) requestAnimationFrame(stepDeckClock);
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("mousemove", function(){ if(!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  window.addEventListener("resize", function(){ measure(); onScroll(); apply(cur, loopScroll); });
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-go]");
+    if(!b) return;
+    e.preventDefault();
+    var g = +b.dataset.go, m = wrap.offsetHeight - innerHeight;
+    scrollTo({ top: g === 0 ? 0 : g === 1 ? Math.round(m * 0.46) : $("next").offsetTop, behavior: reduce ? "auto" : "smooth" });
+  });
+
+  if("IntersectionObserver" in window && !reduce){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(ent){
+        if(ent.isIntersecting){ ent.target.classList.add("in"); io.unobserve(ent.target); }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+  }
+
+  // =========================================================
+  // PROJECT BOOK BUILDER DRAWER & LIVE SCALE SYNC
+  // =========================================================
+  var drawer = $("drawer"), backdrop = $("backdrop"), areaRange = $("areaRange"), areaVal = $("areaVal"), sqftVal = $("sqftVal"), estPrice = $("estPrice");
+  var baseLakh = 24.0;
+
+  function updateEst(){
+    var mult = +areaRange.value;
+    var totalLakh = baseLakh * mult;
+    var sqft = Math.round(650 * mult);
+
+    areaVal.textContent = mult.toFixed(mult % 1 === 0 ? 1 : 2) + "×";
+    sqftVal.textContent = sqft.toLocaleString("en-IN");
+    estPrice.textContent = "₹" + totalLakh.toFixed(1) + " Lakh";
+
+    $("holoArea").textContent = sqft.toLocaleString("en-IN") + " FT²";
+    $("sBoq1").textContent = "₹" + (4.85 * mult).toFixed(2) + "L";
+    $("sBoq2").textContent = "₹" + (1.92 * mult).toFixed(2) + "L";
+    $("sBoq3").textContent = "₹" + (2.64 * mult).toFixed(2) + "L";
+    $("sBoq4").textContent = "₹" + ((totalLakh - 9.41 * mult)).toFixed(2) + "L";
+    $("sBoqTot").textContent = "₹" + totalLakh.toFixed(1) + "L";
+
+    var cemStr = Math.round(302 * mult).toLocaleString("en-IN") + " BAGS";
+    var stlStr = Math.round(2359 * mult).toLocaleString("en-IN") + " KG";
+    var blkStr = Math.round(13026 * mult).toLocaleString("en-IN") + " NOS";
+    var tilStr = Math.round(471 * mult).toLocaleString("en-IN") + " FT²";
+
+    $("supCem").textContent = cemStr;
+    $("supSteel").textContent = stlStr;
+    $("supBlk").textContent = blkStr;
+    $("supTile").textContent = tilStr;
+
+    $("tblCem").textContent = cemStr.toLowerCase();
+    $("tblSteel").textContent = stlStr.toLowerCase();
+    $("tblBlk").textContent = blkStr.toLowerCase();
+    $("tblTile").textContent = Math.round(471 * mult).toLocaleString("en-IN") + " sqft";
+    $("tblTank").textContent = Math.max(1, Math.round(mult)) + " nos";
+    $("pilotScaleBadge").textContent = "SELAYUR PILOT · " + sqft.toLocaleString("en-IN") + " FT²";
+    $("bentoTot").textContent = "₹" + totalLakh.toFixed(1) + " Lakh";
+  }
+  areaRange.addEventListener("input", updateEst);
+
+  $("tierSeg").addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if(!btn) return;
+    this.querySelectorAll("button").forEach(function(b){ b.classList.remove("on"); });
+    btn.classList.add("on");
+    baseLakh = +btn.dataset.base;
+    updateEst();
+  });
+
+  function openDrawer(presetBase){
+    if(presetBase){
+      baseLakh = +presetBase;
+      $("tierSeg").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", +b.dataset.base === baseLakh); });
+      updateEst();
+    }
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+  }
+  function closeDrawer(){
+    drawer.classList.remove("open");
+    backdrop.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+
+  // Section 02 E-Commerce Supply Concept Sync
+  var ECOM_BATCHES = [
+    {
+      step: "BATCH 01 / 04 · DAY 06",
+      title: "Cement & Fe500D Steel",
+      desc: "302 bags cement (IS 1489) + 2,359 kg steel (IS 1786) arrive Day 6—two days before Footings start.",
+      stage: "STAGE: FOOTINGS (DAY 8–17)",
+      code: "IS 1489 / 1786"
+    },
+    {
+      step: "BATCH 02 / 04 · DAY 36",
+      title: "13,026 Kiln Clay Bricks",
+      desc: "IS 12894 clay bricks arrive Day 36—right before wall raising begins on Day 38.",
+      stage: "STAGE: BRICK WALLS (DAY 38–46)",
+      code: "IS 12894"
+    },
+    {
+      step: "BATCH 03 / 04 · DAY 99",
+      title: "471 sq.ft Vitrified Tiles",
+      desc: "IS 15622 vitrified tiles arrive Day 99 after plastering finishes—zero site damage.",
+      stage: "STAGE: TILING (DAY 101–107)",
+      code: "IS 15622"
+    },
+    {
+      step: "BATCH 04 / 04 · DAY 105",
+      title: "1000 L Overhead Tank",
+      desc: "Rooftop tank & terrace fittings arrive Day 105 for immediate hoisting and pressure testing.",
+      stage: "STAGE: FINAL MEP & HANDOVER",
+      code: "IS 12701"
+    }
+  ];
+
+  var matRows = document.querySelectorAll("#matTable .mat-row");
+  var schedRows = document.querySelectorAll("#schedList .sched-row");
+  function setEcomBatch(bIdx){
+    var info = ECOM_BATCHES[bIdx] || ECOM_BATCHES[0];
+    $("ecomStepNum").textContent = info.step;
+    $("ecomTitle").textContent = info.title;
+    $("ecomDesc").textContent = info.desc;
+    $("ecomStage").textContent = info.stage;
+    $("ecomCode").textContent = info.code;
+    matRows.forEach(function(r){ r.classList.toggle("active", +r.dataset.batch === bIdx); });
+    schedRows.forEach(function(r){ r.classList.toggle("active", +r.dataset.batch === bIdx); });
+  }
+  matRows.forEach(function(row){
+    row.addEventListener("click", function(){ setEcomBatch(+this.dataset.batch); });
+    row.addEventListener("mouseenter", function(){ setEcomBatch(+this.dataset.batch); });
+  });
+  schedRows.forEach(function(row){
+    row.addEventListener("click", function(){ setEcomBatch(+this.dataset.batch); });
+    row.addEventListener("mouseenter", function(){ setEcomBatch(+this.dataset.batch); });
+  });
+
+  var confirmSupplyBtn = $("confirmSupplyBtn");
+  if(confirmSupplyBtn){
+    confirmSupplyBtn.addEventListener("click", function(){
+      var orig = this.textContent;
+      this.textContent = "✓ Demo Batch Queued · Opening Builder";
+      this.style.background = "var(--volt)";
+      this.style.color = "#141311";
+      var btnRef = this;
+      setTimeout(function(){
+        openDrawer();
+        btnRef.textContent = orig;
+        btnRef.style.background = "";
+        btnRef.style.color = "";
+      }, 650);
+    });
+  }
+
+  ["req", "reqIntroBook", "reqBind", "req2", "req3", "req4"].forEach(function(id){
+    $(id).addEventListener("click", function(){ openDrawer(); });
+  });
+  document.querySelectorAll("[data-open-tier]").forEach(function(btn){
+    btn.addEventListener("click", function(){ openDrawer(this.dataset.openTier); });
+  });
+  $("closeDrawer").addEventListener("click", closeDrawer);
+  backdrop.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){
+      if(drawer.classList.contains("open")) closeDrawer();
+      else if(inspectedIdx !== -1){ inspectedIdx = -1; syncSheetFocus(); if(!raf) raf = requestAnimationFrame(tick); }
+    } else if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+      var rect = $("levels").getBoundingClientRect();
+      if(rect.top < vh * 0.75 && rect.bottom > vh * 0.25 && !drawer.classList.contains("open")){
+        e.preventDefault();
+        setDeckPage(e.key === "ArrowDown" ? deckIdx + 1 : deckIdx - 1);
+        resetDeckTimer();
+      }
+    }
+  });
+
+  $("submitBook").addEventListener("click", function(){
+    var val = $("contactInput").value.trim();
+    if(!val){ $("contactInput").focus(); return; }
+    this.textContent = "✓ Sample Project Book Dispatched";
+    this.style.background = "var(--mint)";
+    this.style.color = "#141311";
+    var self = this;
+    setTimeout(function(){
+      closeDrawer();
+      setTimeout(function(){
+        self.textContent = "Send Sample Project Book";
+        self.style.background = "";
+        self.style.color = "";
+      }, 400);
+    }, 1100);
+  });
+
+  onScroll();
+  apply(cur, loopScroll);
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ measure(); apply(cur, loopScroll); });
+  }
+})();
+</script>
+</body>
+</html>
